@@ -1,0 +1,108 @@
+package org.example.Server;
+import java.io.*;
+import java.net.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class Server {
+    private static class ServerClient {
+        private Socket clientSocket;
+        private int id;
+
+        public ServerClient(Socket clientSocket, int id) {
+            this.clientSocket = clientSocket;
+            this.id = id;
+        }
+
+        public Socket getClientSocket() {
+            return clientSocket;
+        }
+
+        public int getId() {
+            return id;
+        }
+    }
+
+    private static int PORT = 5000;
+    private static List<ServerClient> clients = new ArrayList<>();
+
+    // gracefully removes client from list
+    public static void removeClient(Socket clientSocket) {
+        synchronized (clients) {
+            for (ServerClient client : clients) {
+                if (client.getClientSocket().equals(clientSocket)) {
+                    clients.remove(client);
+                    break;
+                }
+            }
+        }
+    }
+
+    // broadcast message to all clients
+    public static void broadcast(String message) {
+        String sentFrom = message.split(" ")[2];
+
+        synchronized (clients) {
+            for (ServerClient clientSocket : clients) {
+
+                // only send board updates to other clients
+                if (clientSocket.getId() != Integer.parseInt(sentFrom)) {
+                    try {
+                        PrintWriter out = new PrintWriter(clientSocket.getClientSocket().getOutputStream(), true);
+                        out.println(message);
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                }
+            }
+        }
+    }
+
+    private static void startServer() {
+        try (ServerSocket serverSocket = new ServerSocket(PORT)) {
+            System.out.println("Server started on port " + PORT);
+
+            while (true) {
+                ServerClient client = new ServerClient(serverSocket.accept(), clients.size());
+
+                // add client to list
+                synchronized (clients) {
+                    clients.add(client);
+                }
+
+                System.out.println("Client connected from " + client.getClientSocket().getRemoteSocketAddress());
+                System.out.println("Number of clients: " + clients.size());
+
+                // start game at n clients
+                if (clients.size() == 2) {
+                    System.out.println("Game started!");
+                    BoardManager boardManager = new BoardManager();
+
+                    // send board to all clients
+                    for (ServerClient clientSocket : clients) {
+                        final Socket c = clientSocket.getClientSocket();
+
+                        try {
+                            ObjectOutputStream out = new ObjectOutputStream(c.getOutputStream());
+                            out.writeObject(boardManager);
+                            out.flush();
+
+                        } catch (IOException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                }
+
+                // start client handler
+                new ClientHandler(client.getClientSocket(), client.getId()).start();
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void main(String[] args) {
+        startServer();
+    }
+}

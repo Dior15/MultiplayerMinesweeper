@@ -1,0 +1,149 @@
+package org.example.Client;
+
+import java.net.Socket;
+import java.awt.*;
+import javax.swing.*;
+
+import org.example.Server.BoardManager;
+import org.example.Server.BoardManager.Tile;
+
+import java.io.*;
+import java.awt.event.*;
+
+public class Client {
+    // probably removed later
+    private final int tileSize = 75;
+    private final int rows = 10;
+    private final int cols = 10;
+    private final int boardWidth = tileSize * rows;
+    private final int boardHeight = tileSize * cols;
+
+    JFrame frame = new JFrame("Minesweeper");
+    JPanel panel = new JPanel();
+    BoardManager boardManager;
+
+    private final PrintWriter output;
+    private final BufferedReader serverInput;
+    
+    public Client(JPanel boardPanel, BoardManager boardManager, Socket socket) throws IOException {
+        // set up server connection
+        this.output = new PrintWriter(socket.getOutputStream(), true);
+        this.serverInput = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+
+        this.boardManager = boardManager;
+
+        // set up main frame
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setSize(boardWidth, boardHeight);
+        frame.setLocationRelativeTo(null);
+        frame.setLayout(new BorderLayout());
+        frame.setResizable(false);
+
+        // set up panel for text, information, etc...
+        panel.setFont(new Font("Arial", Font.PLAIN, 20));
+        panel.setOpaque(true);
+
+        panel.setLayout(new BorderLayout());
+        frame.add(panel, BorderLayout.NORTH);
+
+        // set up board
+        boardPanel.setLayout(new GridLayout(rows, cols));
+
+        for (Component c : boardPanel.getComponents()) {
+            c.addMouseListener(
+                new MouseAdapter() {
+                    @Override
+                    public void mouseClicked(MouseEvent e) {
+                        Tile selectedTile = (Tile) e.getSource();
+
+                        // register no clicks if game is over
+                        if (boardManager.isGameOver()) {
+                            return;
+                        }
+
+                        // register mouse clicks
+                        if (e.getButton() == MouseEvent.BUTTON1) {
+                            boolean reOrganized = boardManager.registerClick(selectedTile);
+
+                            // reorganize board if needed (eg. if first click was invalid)
+                            if (reOrganized) {
+                                frame.remove(boardPanel);
+                                frame.add(boardManager.getBoardPanel());
+                                frame.revalidate();
+                                frame.repaint();
+                            }
+
+                            output.println("COORD " + selectedTile.getRow() + "_" + selectedTile.getCol() + "_LEFT");
+
+                        } else if (e.getButton() == MouseEvent.BUTTON3) {
+                            boardManager.registerFlag(selectedTile);
+                            output.println("COORD " + selectedTile.getRow() + "_" + selectedTile.getCol() + "_RIGHT");
+                        }
+                    }
+                }
+            );
+        }
+
+        // Listen to server for updates
+        startListeningForUpdates();
+
+        frame.add(boardPanel);
+        frame.setVisible(true);
+    }
+
+    //listen to server communication of game state
+    private void startListeningForUpdates() {
+        new Thread(() -> {
+            try {
+                while (true) {
+                    String message = serverInput.readLine();
+                    String commandHeader = message.split(" ")[0];
+                    String[] commandArgs = message.split(" ")[1].split("_");
+
+                    if (commandHeader.equals("COORD")) {
+                        int row = Integer.parseInt(commandArgs[0]);
+                        int col = Integer.parseInt(commandArgs[1]);
+                        String clickType = commandArgs[2];
+
+                        if (clickType.equals("LEFT")) {
+                            boardManager.registerClick(boardManager.getTile(row, col));
+                        } else if (clickType.equals("RIGHT")) {
+                            boardManager.registerFlag(boardManager.getTile(row, col));
+                        }
+                    }
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
+    public static void main(String[] args) {
+        try {
+        // default server address and port
+        String SERVER_ADDRESS = "localhost";
+        int SERVER_PORT = 5000;
+
+        // if server address and port are provided
+        if (args.length == 1) {
+            SERVER_ADDRESS = args[0];
+            SERVER_PORT = Integer.parseInt(args[1]);
+        }
+
+        // connect to server
+        Socket socket = new Socket(SERVER_ADDRESS, SERVER_PORT);
+        System.out.println("Connected to server on " + SERVER_ADDRESS + ":" + SERVER_PORT);
+
+        // get board from server
+        ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
+        BoardManager boardManager = (BoardManager) in.readObject();
+        JPanel boardPanel = boardManager.getBoardPanel();
+
+        // start client
+        new Client(boardPanel, boardManager, socket);
+        
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
