@@ -11,11 +11,16 @@ public class Minesweeper {
     private class Tile extends JButton {
         protected int rowNumber;
         protected int colNumber;
+        boolean flag;
 
         public Tile(int rowNumber, int colNumber) {
             this.rowNumber = rowNumber;
             this.colNumber = colNumber;
+            this.flag = false;
         }
+        
+        public void setFlag(boolean value) {this.flag = value;}
+        
     }
 
     private final int tileSize = 75;
@@ -33,6 +38,14 @@ public class Minesweeper {
     JPanel panel = new JPanel();
     JPanel boardLayout = new JPanel();
     JPanel boardPanel = new JPanel();
+    
+    // IMAGE INITIALIZATION
+    // Flag Image
+    Image flagImage = new ImageIcon("src/main/resources/flag.png").getImage();
+    ImageIcon resizedFlag = new ImageIcon(flagImage.getScaledInstance(30, 30, Image.SCALE_DEFAULT));
+    // Mine Image
+    Image mineImage = new ImageIcon("src/main/resources/mine.png").getImage();
+    ImageIcon resizedMine = new ImageIcon(mineImage.getScaledInstance(30, 30, Image.SCALE_DEFAULT));
 
     public Minesweeper() {
         // set up main frame
@@ -82,7 +95,7 @@ public class Minesweeper {
                                 }
                 
                                 if (mineList.contains(selectedTile)) {
-                                    tile.setText("M");
+                                    tile.setIcon(resizedMine);
                                     revealMines();
                                     JOptionPane.showMessageDialog(frame, "Game Over!");
                                 } else {
@@ -91,10 +104,16 @@ public class Minesweeper {
                             }
                         } else if (e.getButton() == MouseEvent.BUTTON3) {
                             // right click action (flag tile)
-                            if (tile.getText().equals("")) {
-                                tile.setText("F");
-                            } else if (tile.getText().equals("F")) {
-                                tile.setText("");
+                            if (!tile.flag) { // If tile was not already flagged
+                                
+                                tile.setFlag(true);
+                                tile.setIcon(resizedFlag);
+                                
+                            } else if (tile.flag) {
+                                
+                                tile.setIcon(null); // Remove icon
+                                tile.setFlag(false); // Set flag boolean to false
+                            
                             }
                         }
                     }
@@ -126,7 +145,7 @@ public class Minesweeper {
     // on game lose, show all mines
     private void revealMines() {
         for (Tile tile : mineList) {
-            tile.setText("M");
+            tile.setIcon(resizedMine);
         }
 
         this.gameOver = true;
