@@ -4,6 +4,9 @@ import java.net.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.awt.Image;
+
+import javax.swing.ImageIcon;
 
 public class Server {
     private static class ServerClient {
@@ -27,6 +30,11 @@ public class Server {
     private static int PORT = 5000;
     private static List<ServerClient> clients = new ArrayList<>();
     private static int maxClients = 2;
+
+    private static Image flagImage = new ImageIcon("src/main/resources/flag.png").getImage();
+    private static ImageIcon resizedFlag = new ImageIcon(flagImage.getScaledInstance(30, 30, Image.SCALE_DEFAULT));
+    private static Image mineImage = new ImageIcon("src/main/resources/mine.png").getImage();
+    private static ImageIcon resizedMine = new ImageIcon(mineImage.getScaledInstance(30, 30, Image.SCALE_DEFAULT));
 
     // gracefully removes client from list
     public static void removeClient(Socket clientSocket) {
@@ -76,7 +84,7 @@ public class Server {
                 // start game at n clients
                 if (clients.size() == maxClients) {
                     System.out.println("Game started!");
-                    BoardManager boardManager = new BoardManager();
+                    BoardManager boardManager = new BoardManager(resizedFlag, resizedMine);
 
                     // give one of the maxClients the first move
                     Random random = new Random();

@@ -39,11 +39,16 @@ public class BoardManager implements Serializable {
     private int tilesClicked = 0;
     private Tile[][] board = new Tile[rows][cols];
     private ArrayList<Tile> mineList;
+    private ImageIcon resizedMine;
+    private ImageIcon resizedFlag;
 
     JPanel boardPanel = new JPanel();
 
-    public BoardManager() {
+    public BoardManager(ImageIcon resizedFlag, ImageIcon resizedMine) {
         boardPanel.setLayout(new GridLayout(rows, cols));
+
+        this.resizedMine = resizedMine;
+        this.resizedFlag = resizedFlag;
 
         // generate board
         for (int row = 0; row < rows; row++) {
@@ -81,7 +86,7 @@ public class BoardManager implements Serializable {
     // on game lose, show all mines
     private void revealMines() {
         for (Tile tile : mineList) {
-            tile.setText("M");
+            tile.setIcon(resizedMine);
         }
 
         this.gameOver = true;
@@ -114,7 +119,7 @@ public class BoardManager implements Serializable {
             for (int i = row - 1; i <= row + 1; i++) {
                 for (int j = col - 1; j <= col + 1; j++) {
                     if (i >= 0 && i < rows && j >= 0 && j < cols) {
-                        if (board[i][j].getText() == "") {
+                        if (board[i][j].getText().equals("")) {
                             checkForMines(board[i][j]);
                         }
                     }
@@ -160,7 +165,7 @@ public class BoardManager implements Serializable {
     public boolean registerClick(Tile tile) {
         boolean firstClick = false;
 
-        if (tile.getText().equals("")) {
+        if (tile.getIcon() == null) {
             // check if first move, if so, move mines
             if (tilesClicked == 0) {
                 ensureSafeFirstClick(tile);
@@ -168,7 +173,7 @@ public class BoardManager implements Serializable {
             }
 
             if (mineList.contains(tile)) {
-                tile.setText("M");
+                tile.setIcon(resizedMine);
                 revealMines();
             } else {
                 checkForMines(tile);
@@ -178,10 +183,10 @@ public class BoardManager implements Serializable {
     }
 
     public void registerFlag(Tile tile) {
-        if (tile.getText().equals("")) {
-            tile.setText("F");
-        } else if (tile.getText().equals("F")) {
-            tile.setText("");
+        if (tile.getIcon() == null && tile.getText().equals("")) {
+            tile.setIcon(resizedFlag);
+        } else {
+            tile.setIcon(null);
         }
     }
 

@@ -3,12 +3,10 @@ package org.example.Client;
 import java.net.Socket;
 import java.awt.*;
 import javax.swing.*;
-
-import org.example.Server.BoardManager;
-import org.example.Server.BoardManager.Tile;
-
 import java.io.*;
 import java.awt.event.*;
+import org.example.Server.BoardManager;
+import org.example.Server.BoardManager.Tile;    
 
 public class Client {
     // probably removed later
