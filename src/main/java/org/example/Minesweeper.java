@@ -26,7 +26,7 @@ public class Minesweeper {
     private final int tileSize = 75;
     private final int rows = 10;
     private final int cols = 10;
-    private final double density = 0.35;
+    private final double density = 0.4;
     private final int boardWidth = tileSize * rows;
     private final int boardHeight = tileSize * cols;
     private boolean gameOver = false;
@@ -139,7 +139,6 @@ public class Minesweeper {
                 }
             }
         }
-
     }
 
     // on game lose, show all mines
@@ -204,18 +203,6 @@ public class Minesweeper {
                 if (i >= 0 && i < rows && j >= 0 && j < cols) {
                     if (mineList.contains(board[i][j])) {
                         mineList.remove(board[i][j]);
-                        Random random = new Random();
-                        int newI = random.nextInt(rows);
-                        int newJ = random.nextInt(cols);
-
-                        // check if new location is valid
-                        while (mineList.contains(board[newI][newJ])) {
-                            newI = random.nextInt(rows);
-                            newJ = random.nextInt(cols);
-                        }
-
-                        // add mine to new location
-                        mineList.add(board[newI][newJ]);
                     }
                 }
             }
