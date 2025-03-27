@@ -4,11 +4,13 @@ import java.util.ArrayList;
 import java.util.Random;
 import java.awt.*;
 import javax.swing.*;
+
+import java.io.PrintWriter;
 import java.io.Serializable;
 
 // generates the minesweeper board
 public class BoardManager implements Serializable {
-    // tile constructor
+    // inner class tile constructor of board of JButtons
     public class Tile extends JButton {
         protected int rowNumber;
         protected int colNumber;
@@ -34,7 +36,7 @@ public class BoardManager implements Serializable {
     private static final long serialVersionUID = 1L;
     private final int rows = 10;
     private final int cols = 10;
-    private final double density = 0.4; // change for varying difficulty
+    private final double density = 0.4; // change for varying difficulty (higher = more mines)
     private boolean gameOver = false;
     private int tilesClicked = 0;
     private Tile[][] board = new Tile[rows][cols];
@@ -70,7 +72,6 @@ public class BoardManager implements Serializable {
     // randomly set mines on the board
     private void setMines() {
         mineList = new ArrayList<>();
-
         Random random = new Random();
 
         // generate mines
@@ -83,7 +84,7 @@ public class BoardManager implements Serializable {
         }
     }
 
-    // on game lose, show all mines
+    // on game lose, reveal all mines
     private void revealMines() {
         for (Tile tile : mineList) {
             tile.setIcon(resizedMine);
@@ -100,7 +101,7 @@ public class BoardManager implements Serializable {
         tile.setEnabled(false);
         tilesClicked += 1;
 
-        // check for mines around the selected tile
+        // count number of mines nearby
         for (int i = row - 1; i <= row + 1; i++) {
             for (int j = col - 1; j <= col + 1; j++) {
                 if (i >= 0 && i < rows && j >= 0 && j < cols) {
@@ -111,9 +112,12 @@ public class BoardManager implements Serializable {
             }
         }
 
+        // update adjacent buttons to contain number of nearby mines
         if (mineCount > 0) {
             tile.setText(Integer.toString(mineCount));
         } else {
+
+            // no mines nearby, recursive call all directions
             tile.setText("0");
             tile.setEnabled(false);
             for (int i = row - 1; i <= row + 1; i++) {
@@ -127,7 +131,7 @@ public class BoardManager implements Serializable {
             }
         }
 
-        // check for win condition
+        // check for win condition (all bombs found)
         if (tilesClicked == (rows * cols) - mineList.size()) {
             System.out.println("You win!");
             this.gameOver = true;
@@ -162,7 +166,8 @@ public class BoardManager implements Serializable {
         tilesClicked += 1;
     }
 
-    public boolean registerClick(Tile tile) {
+    // checks tile clicked, updates all clients on game information and updates clients lives
+    public boolean registerClick(Tile tile, int lives, PrintWriter output) {
         boolean firstClick = false;
 
         if (tile.getIcon() == null) {
@@ -174,7 +179,13 @@ public class BoardManager implements Serializable {
 
             if (mineList.contains(tile)) {
                 tile.setIcon(resizedMine);
-                revealMines();
+
+                if (lives == 0) {
+                    output.println("GAMEOVER"); // client ran out of lives, broadcast to all clients
+                    revealMines();
+                }
+                
+                output.println("MINE"); // mine was found, update the client's live count
             } else {
                 checkForMines(tile);
             }
@@ -182,6 +193,7 @@ public class BoardManager implements Serializable {
         return firstClick;  
     }
 
+    // flag toggle
     public void registerFlag(Tile tile) {
         if (tile.getIcon() == null && tile.getText().equals("")) {
             tile.setIcon(resizedFlag);
@@ -196,6 +208,10 @@ public class BoardManager implements Serializable {
 
     public boolean isGameOver() {
         return gameOver;
+    }
+
+    public void toggleGameOver() {
+        this.gameOver = !this.gameOver;
     }
 
     public JPanel getBoardPanel() {
