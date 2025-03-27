@@ -17,6 +17,7 @@ public class Client {
     private final int cols = 10;
     private final int boardWidth = tileSize * rows;
     private final int boardHeight = tileSize * cols;
+    private boolean canMove = false;
 
     JFrame frame = new JFrame("Minesweeper");
     JPanel panel = new JPanel();
@@ -25,11 +26,11 @@ public class Client {
     private final PrintWriter output;
     private final BufferedReader serverInput;
     
-    public Client(JPanel boardPanel, BoardManager boardManager, Socket socket) throws IOException {
+    public Client(JPanel boardPanel, BoardManager boardManager, Socket socket, boolean canMove) throws IOException {
+        System.out.println("Client: " + socket.getLocalSocketAddress());
         // set up server connection
         this.output = new PrintWriter(socket.getOutputStream(), true);
         this.serverInput = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-
         this.boardManager = boardManager;
 
         // set up main frame
@@ -49,6 +50,8 @@ public class Client {
         // set up board
         boardPanel.setLayout(new GridLayout(rows, cols));
 
+        this.canMove = canMove;
+
         for (Component c : boardPanel.getComponents()) {
             c.addMouseListener(
                 new MouseAdapter() {
@@ -62,22 +65,16 @@ public class Client {
                         }
 
                         // register mouse clicks
-                        if (e.getButton() == MouseEvent.BUTTON1) {
-                            boolean reOrganized = boardManager.registerClick(selectedTile);
+                        if (e.getButton() == MouseEvent.BUTTON1 && Client.this.canMove) {
+                            boolean isFirstClick = boardManager.registerClick(selectedTile);
 
-                            // reorganize board if needed (eg. if first click was invalid)
-                            if (reOrganized) {
-                                frame.remove(boardPanel);
-                                frame.add(boardManager.getBoardPanel());
-                                frame.revalidate();
-                                frame.repaint();
+
+                            if (isFirstClick) {
+                                output.println("COORD " + selectedTile.getRow() + "_" + selectedTile.getCol() + "_LEFT");
                             }
-
-                            output.println("COORD " + selectedTile.getRow() + "_" + selectedTile.getCol() + "_LEFT");
 
                         } else if (e.getButton() == MouseEvent.BUTTON3) {
                             boardManager.registerFlag(selectedTile);
-                            output.println("COORD " + selectedTile.getRow() + "_" + selectedTile.getCol() + "_RIGHT");
                         }
                     }
                 }
@@ -107,6 +104,8 @@ public class Client {
 
                         if (clickType.equals("LEFT")) {
                             boardManager.registerClick(boardManager.getTile(row, col));
+                            Client.this.canMove = true; // enable client to move
+                            
                         } else if (clickType.equals("RIGHT")) {
                             boardManager.registerFlag(boardManager.getTile(row, col));
                         }
@@ -139,8 +138,13 @@ public class Client {
         BoardManager boardManager = (BoardManager) in.readObject();
         JPanel boardPanel = boardManager.getBoardPanel();
 
+        // check if client has first move
+        boolean canMove = in.readBoolean();
+
+        System.out.println("Client can move: " + canMove);
+
         // start client
-        new Client(boardPanel, boardManager, socket);
+        new Client(boardPanel, boardManager, socket, canMove);
         
         } catch (Exception e) {
             e.printStackTrace();

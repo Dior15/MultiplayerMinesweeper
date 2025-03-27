@@ -3,6 +3,7 @@ import java.io.*;
 import java.net.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 public class Server {
     private static class ServerClient {
@@ -25,6 +26,7 @@ public class Server {
 
     private static int PORT = 5000;
     private static List<ServerClient> clients = new ArrayList<>();
+    private static int maxClients = 2;
 
     // gracefully removes client from list
     public static void removeClient(Socket clientSocket) {
@@ -44,7 +46,6 @@ public class Server {
 
         synchronized (clients) {
             for (ServerClient clientSocket : clients) {
-
                 // only send board updates to other clients
                 if (clientSocket.getId() != Integer.parseInt(sentFrom)) {
                     try {
@@ -71,12 +72,17 @@ public class Server {
                 }
 
                 System.out.println("Client connected from " + client.getClientSocket().getRemoteSocketAddress());
-                System.out.println("Number of clients: " + clients.size());
 
                 // start game at n clients
-                if (clients.size() == 2) {
+                if (clients.size() == maxClients) {
                     System.out.println("Game started!");
                     BoardManager boardManager = new BoardManager();
+
+                    // give one of the maxClients the first move
+                    Random random = new Random();
+                    int firstMove = random.nextInt(maxClients);
+
+                    System.out.println("Client " + firstMove + " has the first move ");
 
                     // send board to all clients
                     for (ServerClient clientSocket : clients) {
@@ -87,6 +93,14 @@ public class Server {
                             out.writeObject(boardManager);
                             out.flush();
 
+                            // send first move to client
+                            if (clientSocket.getId() == firstMove) {
+                                out.writeBoolean(true);
+                            } else {
+                                out.writeBoolean(false);
+                            }
+                            out.flush();
+                            
                         } catch (IOException e) {
                             e.printStackTrace();
                         }

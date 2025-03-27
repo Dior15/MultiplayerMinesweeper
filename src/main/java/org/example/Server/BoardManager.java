@@ -34,7 +34,7 @@ public class BoardManager implements Serializable {
     private static final long serialVersionUID = 1L;
     private final int rows = 10;
     private final int cols = 10;
-    private final double density = 0.35; // change for varying difficulty
+    private final double density = 0.4; // change for varying difficulty
     private boolean gameOver = false;
     private int tilesClicked = 0;
     private Tile[][] board = new Tile[rows][cols];
@@ -76,7 +76,6 @@ public class BoardManager implements Serializable {
                 }
             }
         }
-
     }
 
     // on game lose, show all mines
@@ -141,34 +140,31 @@ public class BoardManager implements Serializable {
                 if (i >= 0 && i < rows && j >= 0 && j < cols) {
                     if (mineList.contains(board[i][j])) {
                         mineList.remove(board[i][j]);
+
+                        // move mine
                         Random random = new Random();
-                        int newI = random.nextInt(rows);
-                        int newJ = random.nextInt(cols);
+                        int randomRow = random.nextInt(rows);
+                        int randomCol = random.nextInt(cols);
 
-                        // check if new location is valid
-                        while (mineList.contains(board[newI][newJ])) {
-                            newI = random.nextInt(rows);
-                            newJ = random.nextInt(cols);
+                        while (mineList.contains(board[randomRow][randomCol])) {
+                            randomRow = random.nextInt(rows);
+                            randomCol = random.nextInt(cols);
                         }
-
-                        // add mine to new location
-                        mineList.add(board[newI][newJ]);
                     }
                 }
             }
         }
-
         tilesClicked += 1;
     }
 
     public boolean registerClick(Tile tile) {
-        boolean reOrganize = false;
+        boolean firstClick = false;
 
         if (tile.getText().equals("")) {
             // check if first move, if so, move mines
             if (tilesClicked == 0) {
                 ensureSafeFirstClick(tile);
-                reOrganize = true;
+                firstClick = true;
             }
 
             if (mineList.contains(tile)) {
@@ -178,8 +174,7 @@ public class BoardManager implements Serializable {
                 checkForMines(tile);
             }
         }
-
-        return reOrganize;
+        return firstClick;  
     }
 
     public void registerFlag(Tile tile) {
