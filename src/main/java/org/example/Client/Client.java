@@ -15,6 +15,7 @@ public class Client {
     private final int cols = 10;
     private final int boardWidth = tileSize * rows;
     private final int boardHeight = tileSize * cols;
+    private int lives = 3;
     private boolean canMove = false;
 
     JFrame frame = new JFrame("Minesweeper");
@@ -47,8 +48,7 @@ public class Client {
 
         // set up board
         boardPanel.setLayout(new GridLayout(rows, cols));
-
-        this.canMove = canMove;
+        this.canMove = canMove; // allows client to pick a starting spot
 
         for (Component c : boardPanel.getComponents()) {
             c.addMouseListener(
@@ -64,10 +64,10 @@ public class Client {
 
                         // register mouse clicks
                         if (e.getButton() == MouseEvent.BUTTON1 && Client.this.canMove) {
-                            boolean isFirstClick = boardManager.registerClick(selectedTile);
-
+                            boolean isFirstClick = boardManager.registerClick(selectedTile, Client.this.lives, output);
 
                             if (isFirstClick) {
+                                // update all clients first move was made
                                 output.println("COORD " + selectedTile.getRow() + "_" + selectedTile.getCol() + "_LEFT");
                             }
 
@@ -101,12 +101,19 @@ public class Client {
                         String clickType = commandArgs[2];
 
                         if (clickType.equals("LEFT")) {
-                            boardManager.registerClick(boardManager.getTile(row, col));
+                            boardManager.registerClick(boardManager.getTile(row, col), Client.this.lives, output);
                             Client.this.canMove = true; // enable client to move
                             
                         } else if (clickType.equals("RIGHT")) {
                             boardManager.registerFlag(boardManager.getTile(row, col));
                         }
+                    } else if (commandHeader.equals("MINE")) {
+                        Client.this.lives -= 1;
+                    } else if (commandHeader.equals("GAMEOVER")) {
+                        // will update later for a proper game over (we also need GUI for this)
+                        System.out.println("Player " + commandArgs[0] + " LOST");
+                        boardManager.toggleGameOver();
+                        // boardManager.revealMines();
                     }
                 }
             } catch (IOException e) {

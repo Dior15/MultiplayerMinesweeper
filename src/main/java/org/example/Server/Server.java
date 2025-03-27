@@ -5,10 +5,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.awt.Image;
-
 import javax.swing.ImageIcon;
 
 public class Server {
+    // inner class for storing server clients information
     private static class ServerClient {
         private Socket clientSocket;
         private int id;
@@ -31,6 +31,7 @@ public class Server {
     private static List<ServerClient> clients = new ArrayList<>();
     private static int maxClients = 2;
 
+    // create icons for flags and mines
     private static Image flagImage = new ImageIcon("src/main/resources/flag.png").getImage();
     private static ImageIcon resizedFlag = new ImageIcon(flagImage.getScaledInstance(30, 30, Image.SCALE_DEFAULT));
     private static Image mineImage = new ImageIcon("src/main/resources/mine.png").getImage();
@@ -48,14 +49,35 @@ public class Server {
         }
     }
 
-    // broadcast message to all clients
+    // broadcast message to all clients, except sender (last argument)
     public static void broadcast(String message) {
-        String sentFrom = message.split(" ")[2];
+        String[] splitMessage = message.split(" ");
+        String sentFrom = splitMessage[splitMessage.length - 1];
 
         synchronized (clients) {
             for (ServerClient clientSocket : clients) {
-                // only send board updates to other clients
+                // compare client id with sentFrom
                 if (clientSocket.getId() != Integer.parseInt(sentFrom)) {
+                    try {
+                        PrintWriter out = new PrintWriter(clientSocket.getClientSocket().getOutputStream(), true);
+                        out.println(message);
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                }
+            }
+        }
+    }
+
+    // broadcast live update to specific client (might remove later for single function)
+    public static void broadcastTo(String message) {
+        String[] splitMessage = message.split(" ");
+        String sentFrom = splitMessage[splitMessage.length - 1];
+
+        synchronized (clients) {
+            for (ServerClient clientSocket : clients) {
+                // compare client id with sentFrom
+                if (clientSocket.getId() == Integer.parseInt(sentFrom)) {
                     try {
                         PrintWriter out = new PrintWriter(clientSocket.getClientSocket().getOutputStream(), true);
                         out.println(message);
@@ -74,23 +96,22 @@ public class Server {
             while (true) {
                 ServerClient client = new ServerClient(serverSocket.accept(), clients.size());
 
-                // add client to list
+                // add client to client list
                 synchronized (clients) {
                     clients.add(client);
                 }
 
                 System.out.println("Client connected from " + client.getClientSocket().getRemoteSocketAddress());
 
-                // start game at n clients
+                // start game at maxClients clients
                 if (clients.size() == maxClients) {
                     System.out.println("Game started!");
-                    BoardManager boardManager = new BoardManager(resizedFlag, resizedMine);
+                    BoardManager boardManager = new BoardManager(resizedFlag, resizedMine); // create inital board
 
                     // give one of the maxClients the first move
                     Random random = new Random();
                     int firstMove = random.nextInt(maxClients);
-
-                    System.out.println("Client " + firstMove + " has the first move ");
+                    System.out.println("Client " + firstMove + " has the first move");
 
                     // send board to all clients
                     for (ServerClient clientSocket : clients) {

@@ -20,15 +20,24 @@ public class ClientHandler extends Thread {
             BufferedReader input = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
         ) {     
             System.out.println("Client connected from " + clientSocket.getRemoteSocketAddress());
-
             String command;
 
             while ((command = input.readLine()) != null) {
                 String commandHeader = command.split(" ")[0];
                 
-                // send to all clients
+                // used for inital click
                 if (commandHeader.equals("COORD")) {
                     Server.broadcast(command + " " + id);
+                }
+
+                // update client's live count
+                if (commandHeader.equals("MINE")) {
+                    Server.broadcastTo(commandHeader + " " + id);
+                }
+
+                // sends to clients game is over
+                if (commandHeader.equals("GAMEOVER")) {
+                    Server.broadcast(commandHeader + " " + id);
                 }
             }
             
