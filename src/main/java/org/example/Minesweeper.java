@@ -2,6 +2,8 @@ package org.example;
 
 import java.awt.*;
 import java.awt.event.*;
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Random;
 import javax.swing.*;
@@ -17,6 +19,24 @@ public class Minesweeper {
             this.rowNumber = rowNumber;
             this.colNumber = colNumber;
             this.flag = false;
+
+            // Set enabled button look and color
+            setPreferredSize(new Dimension(tileSize, tileSize));
+            setBackground(new Color(192, 192, 192)); // light gray
+            setBorder(BorderFactory.createBevelBorder(0));
+            setFocusPainted(false);
+            setMargin(new Insets(0, 0, 0, 0));
+
+            // Set font
+            try {
+                Font pixelFont = Font.createFont(Font.TRUETYPE_FONT, new File("src/main/resources/PressStart2P-Regular.ttf")).deriveFont(30f);
+                GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
+                ge.registerFont(pixelFont);
+                
+                this.setFont(pixelFont); // Set for each tile
+            } catch (IOException | FontFormatException e) {
+                e.printStackTrace();
+}
         }
         
         public void setFlag(boolean value) {this.flag = value;}
@@ -74,8 +94,6 @@ public class Minesweeper {
 
                 tile.setFocusable(false);
                 tile.setMargin(new Insets(0, 0, 0, 0));
-                tile.setFont(new Font("Arial Unicode MS", Font.PLAIN, 20));
-
                 tile.addMouseListener(new MouseAdapter() {
                     @Override
                     public void mouseClicked(MouseEvent e) {
@@ -155,7 +173,11 @@ public class Minesweeper {
         int row = tile.rowNumber;
         int col = tile.colNumber;
         int mineCount = 0;
-        tile.setEnabled(false);
+        // tile.setEnabled(false);
+
+        // Sets "disabled" button look
+        tile.setBackground(new Color(224, 224, 224));
+        tile.setBorder(BorderFactory.createLineBorder(Color.GRAY));
         tilesClicked += 1;
 
         // check for mines around the selected tile
@@ -171,9 +193,22 @@ public class Minesweeper {
 
         if (mineCount > 0) {
             tile.setText(Integer.toString(mineCount));
+            // Sets button color
+            switch (mineCount) {
+                case 1 -> tile.setForeground(Color.BLUE);
+                case 2 -> tile.setForeground(new Color(0, 128, 0)); // green
+                case 3 -> tile.setForeground(Color.RED);
+                case 4 -> tile.setForeground(new Color(0, 0, 128)); // dark blue
+                case 5 -> tile.setForeground(new Color(128, 0, 0)); // dark red
+                case 6 -> tile.setForeground(new Color(64, 224, 208)); // turquoise
+                case 7 -> tile.setForeground(Color.BLACK);
+                case 8 -> tile.setForeground(Color.DARK_GRAY);
+            }
+            // tile.setEnabled(false);
         } else {
             tile.setText("0");
-            tile.setEnabled(false);
+            tile.setForeground(new Color(224, 224, 224)); // Sets color to match background, feel free to change if you wanna see the 0
+            // tile.setEnabled(false);
             for (int i = row - 1; i <= row + 1; i++) {
                 for (int j = col - 1; j <= col + 1; j++) {
                     if (i >= 0 && i < rows && j >= 0 && j < cols) {
