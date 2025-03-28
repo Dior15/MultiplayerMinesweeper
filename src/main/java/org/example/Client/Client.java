@@ -134,40 +134,4 @@ public class Client {
             } 
         }).start();
     }
-
-    public static void main(String[] args) {
-        try {
-            // default server address and port
-            String SERVER_ADDRESS = "localhost";
-            int SERVER_PORT = 5000;
-
-            // if server address and port are provided
-            if (args.length == 1) {
-                SERVER_ADDRESS = args[0];
-                SERVER_PORT = Integer.parseInt(args[1]);
-            }
-
-            // connect to server
-            Socket socket = new Socket(SERVER_ADDRESS, SERVER_PORT);
-            System.out.println("Connected to server on " + SERVER_ADDRESS + ":" + SERVER_PORT);
-
-            // get board from server
-            ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
-            
-            @SuppressWarnings("unchecked")
-            ArrayList<Integer[]> mineList = (ArrayList<Integer[]>) in.readObject();
-
-            // check if client has first move
-            int dimension = in.readInt();
-            boolean canMove = in.readBoolean();
-
-            System.out.println("Client can move: " + canMove);
-
-            // start client
-            new Client(mineList, socket, canMove, dimension);
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
 }

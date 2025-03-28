@@ -19,12 +19,24 @@ public class ClientHandler extends Thread {
          try (
             BufferedReader input = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
         ) {     
-            System.out.println("Client connected from " + clientSocket.getRemoteSocketAddress());
+            System.out.println("Client from " + clientSocket.getRemoteSocketAddress());
             String command;
 
             while ((command = input.readLine()) != null) {
                 String commandHeader = command.split(" ")[0];
                 
+                if (commandHeader.equals("JOIN_RANDOM")) {
+                    Server.joinRandomGame(id);
+                }
+
+                if (commandHeader.equals("CREATE")) {
+                    String name = command.split(" ")[1];
+                    int dimension = Integer.parseInt(command.split(" ")[2]);
+                    String difficulty = command.split(" ")[3];
+                    boolean publicGame = true; // not implemented yet
+                    Server.createGame(name, dimension, difficulty, publicGame, id);
+                }
+
                 // used for inital click
                 if (commandHeader.equals("COORD")) {
                     Server.broadcast(command + " " + id);
