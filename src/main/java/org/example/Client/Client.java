@@ -11,10 +11,10 @@ import org.example.Server.BoardManager.Tile;
 public class Client {
     // probably removed later
     public final int tileSize = 75;
-    private final int rows = 10;
-    private final int cols = 10;
-    private final int boardWidth = tileSize * rows;
-    private final int boardHeight = tileSize * cols;
+    private final int rows;
+    private final int cols;
+    private final int boardWidth;
+    private final int boardHeight;
     private int lives = 3;
     private boolean canMove = false;
 
@@ -32,6 +32,12 @@ public class Client {
         this.output = new PrintWriter(socket.getOutputStream(), true);
         this.serverInput = new BufferedReader(new InputStreamReader(socket.getInputStream()));
         this.boardManager = boardManager;
+
+        // Setting up dimensions and dependant variables
+        rows = boardManager.getRows();
+        cols = boardManager.getCols();
+        boardWidth = tileSize * rows;
+        boardHeight = tileSize * cols;
 
         // set up main frame
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

@@ -43,23 +43,27 @@ public class BoardManager implements Serializable {
     }
 
     private static final long serialVersionUID = 1L;
-    private final int rows = 10;
-    private final int cols = 10;
+    private final int rows;
+    private final int cols;
     private final double density = 0.4; // change for varying difficulty (higher = more mines)
     private boolean gameOver = false;
     private int tilesClicked = 0;
-    private Tile[][] board = new Tile[rows][cols];
+    private Tile[][] board;
     private ArrayList<Tile> mineList;
     private ImageIcon resizedMine;
     private ImageIcon resizedFlag;
 
     JPanel boardPanel = new JPanel();
 
-    public BoardManager(ImageIcon resizedFlag, ImageIcon resizedMine) {
-        boardPanel.setLayout(new GridLayout(rows, cols));
-
-        this.resizedMine = resizedMine;
-        this.resizedFlag = resizedFlag;
+    public BoardManager(ImageIcon resizedFlag, ImageIcon resizedMine, int dimension) {
+      this.resizedMine = resizedMine;
+      this.resizedFlag = resizedFlag;
+      
+      this.rows = dimension;    // Setting the dimensions of the board to be played on
+      this.cols = dimension;
+      this.board = new Tile[rows][cols];
+      
+      boardPanel.setLayout(new GridLayout(rows, cols));
 
         // generate board
         for (int row = 0; row < rows; row++) {
@@ -238,5 +242,13 @@ public class BoardManager implements Serializable {
 
     public JPanel getBoardPanel() {
         return boardPanel;
+    }
+
+    public int getRows() {
+      return this.rows;
+    }
+
+    public int getCols() {
+      return this.cols;
     }
 }
