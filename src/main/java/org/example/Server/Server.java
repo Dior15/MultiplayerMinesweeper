@@ -4,8 +4,6 @@ import java.net.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.awt.Image;
-import javax.swing.ImageIcon;
 
 public class Server {
     // inner class for storing server clients information
@@ -30,12 +28,7 @@ public class Server {
     private static int PORT = 5000;
     private static List<ServerClient> clients = new ArrayList<>();
     private static int maxClients = 2;
-
-    // create icons for flags and mines
-    private static Image flagImage = new ImageIcon("src/main/resources/flag.png").getImage();
-    private static ImageIcon resizedFlag = new ImageIcon(flagImage.getScaledInstance(30, 30, Image.SCALE_DEFAULT));
-    private static Image mineImage = new ImageIcon("src/main/resources/mine.png").getImage();
-    private static ImageIcon resizedMine = new ImageIcon(mineImage.getScaledInstance(30, 30, Image.SCALE_DEFAULT));
+    private static ArrayList<Integer[]> mineList = new ArrayList<>();
 
     // Holds the dimension of the board
     private static int dimension;   // Leaving non-final for now; maybe have clients change the dimension from their perspective?
@@ -93,6 +86,22 @@ public class Server {
         }
     }
 
+    // generate mines on board
+    private static void generateMines() {
+        Random random = new Random();
+        int rows = dimension;
+        int cols = dimension;
+        final double density = 0.4; // change for varying difficulty (higher = more mines)
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                if (random.nextDouble() < density) {
+                    mineList.add(new Integer[] {i, j});
+                }
+            }
+        }
+    }
+
     private static void startServer() {
         try (ServerSocket serverSocket = new ServerSocket(PORT)) {
             System.out.println("Server started on port " + PORT);
@@ -110,7 +119,7 @@ public class Server {
                 // start game at maxClients clients
                 if (clients.size() == maxClients) {
                     System.out.println("Game started!");
-                    BoardManager boardManager = new BoardManager(resizedFlag, resizedMine, dimension); // create inital board
+                    generateMines();
 
                     // give one of the maxClients the first move
                     Random random = new Random();
@@ -123,7 +132,10 @@ public class Server {
 
                         try {
                             ObjectOutputStream out = new ObjectOutputStream(c.getOutputStream());
-                            out.writeObject(boardManager);
+                            out.writeObject(mineList);
+                            out.flush();
+
+                            out.writeInt(dimension);
                             out.flush();
 
                             // send first move to client
@@ -150,11 +162,13 @@ public class Server {
     }
 
     private static void setDimension(String[] args) {
-      if (0 < args.length) {    // Checking to see if a dimension argument was passed
-        dimension = Integer.parseInt(args[0]);
-      } else {    // Defaulting to a dimension of 10
-        dimension = 10;
-      }
+        if (0 < args.length) {    // Checking to see if a dimension argument was passed
+          dimension = Integer.parseInt(args[0]);
+        } else {    // Defaulting to a dimension of 10
+          dimension = 10;
+        }
+
+        System.out.println("Dimension set to " + dimension);
     }
 
     public static void main(String[] args) {
