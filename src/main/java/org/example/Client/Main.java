@@ -62,10 +62,6 @@ public class Main {
             String dimension = gameDimension.getText();
             String difficulty = (String) gameDifficulty.getSelectedItem();
 
-            System.out.println("Game Name: " + gameName);
-            System.out.println("Game Dimension: " + dimension);
-            System.out.println("Game Difficulty: " + difficulty);
-
             // error handling
             if (gameName.isEmpty() || dimension.isEmpty()) {
                 JOptionPane.showMessageDialog(createGamePanel, "Please fill out all fields", "Error", JOptionPane.ERROR_MESSAGE);
@@ -74,7 +70,6 @@ public class Main {
             } else if (Integer.parseInt(dimension) < 10) {
                 JOptionPane.showMessageDialog(createGamePanel, "Please enter a dimension greater than 10", "Error", JOptionPane.ERROR_MESSAGE);
             }
-    
             else {
                 output.println("CREATE " + gameName + " " + dimension + " " + difficulty);
             }
@@ -134,6 +129,17 @@ public class Main {
         joinIDPanel.add(gameIDField);
         joinIDPanel.add(Box.createRigidArea(new Dimension(0, 10)));
         joinIDPanel.add(joinIDButton);
+
+        joinIDButton.addActionListener(e -> {
+            String gameID = gameIDField.getText();
+
+            // error handling
+            if (gameID.isEmpty()) {
+                JOptionPane.showMessageDialog(joinIDPanel, "Please fill out all fields", "Error", JOptionPane.ERROR_MESSAGE);
+            } else {
+                output.println("JOIN " + gameID);
+            }
+        });
 
         return joinIDPanel;
     }

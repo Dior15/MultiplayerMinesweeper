@@ -29,6 +29,11 @@ public class ClientHandler extends Thread {
                     Server.joinRandomGame(id);
                 }
 
+                if (commandHeader.equals("JOIN")) {
+                    String gameID = command.split(" ")[1];
+                    Server.joinGameByID(gameID, id);
+                }
+
                 if (commandHeader.equals("CREATE")) {
                     String name = command.split(" ")[1];
                     int dimension = Integer.parseInt(command.split(" ")[2]);
