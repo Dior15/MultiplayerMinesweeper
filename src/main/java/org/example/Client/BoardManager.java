@@ -1,4 +1,4 @@
-package org.example.Server;
+package org.example.Client;
 
 import java.util.ArrayList;
 import java.util.Random;
@@ -45,7 +45,6 @@ public class BoardManager implements Serializable {
     private static final long serialVersionUID = 1L;
     private final int rows;
     private final int cols;
-    private final double density = 0.4; // change for varying difficulty (higher = more mines)
     private boolean gameOver = false;
     private int tilesClicked = 0;
     private Tile[][] board;
@@ -74,21 +73,15 @@ public class BoardManager implements Serializable {
                 boardPanel.add(tile);
             }
         }
-        this.setMines();
     }
 
-    // randomly set mines on the board
-    private void setMines() {
-        mineList = new ArrayList<>();
-        Random random = new Random();
-
-        // generate mines
-        for (int i = 0; i < rows; i++) {
-            for (int j = 0; j < cols; j++) {
-                if (random.nextDouble() < density) {
-                    mineList.add(board[i][j]);
-                }
-            }
+    // add mines to board
+    public void setMines(ArrayList<Integer[]> mineList) {
+        this.mineList = new ArrayList<>();
+        for (Integer[] mine : mineList) {
+            int row = mine[0];
+            int col = mine[1];
+            this.mineList.add(board[row][col]);
         }
     }
 

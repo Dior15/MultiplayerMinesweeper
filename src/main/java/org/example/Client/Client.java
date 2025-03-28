@@ -1,12 +1,11 @@
 package org.example.Client;
 
 import java.net.Socket;
+import java.util.ArrayList;
 import java.awt.*;
 import javax.swing.*;
 import java.io.*;
-import java.awt.event.*;
-import org.example.Server.BoardManager;
-import org.example.Server.BoardManager.Tile;    
+import java.awt.event.*;    
 
 public class Client {
     // probably removed later
@@ -18,20 +17,27 @@ public class Client {
     private int lives = 3;
     private boolean canMove = false;
 
+    // create icons for flags and mines
+    private static Image flagImage = new ImageIcon("src/main/resources/flag.png").getImage();
+    private static ImageIcon resizedFlag = new ImageIcon(flagImage.getScaledInstance(30, 30, Image.SCALE_DEFAULT));
+    private static Image mineImage = new ImageIcon("src/main/resources/mine.png").getImage();
+    private static ImageIcon resizedMine = new ImageIcon(mineImage.getScaledInstance(30, 30, Image.SCALE_DEFAULT));
+
     JFrame frame = new JFrame("Minesweeper");
     JPanel panel = new JPanel();
     BoardManager boardManager;
+    JPanel boardPanel = new JPanel();
 
     private final PrintWriter output;
     private final BufferedReader serverInput;
     
-    public Client(JPanel boardPanel, BoardManager boardManager, Socket socket, boolean canMove) throws IOException {
-        System.out.println("Client: " + socket.getLocalSocketAddress());
-        
+    public Client(ArrayList<Integer[]> mineList, Socket socket, boolean canMove, int dimension) throws IOException {  
         // set up server connection
         this.output = new PrintWriter(socket.getOutputStream(), true);
         this.serverInput = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-        this.boardManager = boardManager;
+        this.boardManager = new BoardManager(resizedFlag, resizedMine, dimension);
+        this.boardManager.setMines(mineList);
+        this.boardPanel = boardManager.getBoardPanel();
 
         // Setting up dimensions and dependant variables
         rows = boardManager.getRows();
@@ -62,7 +68,7 @@ public class Client {
                 new MouseAdapter() {
                     @Override
                     public void mouseClicked(MouseEvent e) {
-                        Tile selectedTile = (Tile) e.getSource();
+                        BoardManager.Tile selectedTile = (BoardManager.Tile) e.getSource();
 
                         // register no clicks if game is over
                         if (boardManager.isGameOver()) {
@@ -147,16 +153,18 @@ public class Client {
 
             // get board from server
             ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
-            BoardManager boardManager = (BoardManager) in.readObject();
-            JPanel boardPanel = boardManager.getBoardPanel();
+            
+            @SuppressWarnings("unchecked")
+            ArrayList<Integer[]> mineList = (ArrayList<Integer[]>) in.readObject();
 
             // check if client has first move
+            int dimension = in.readInt();
             boolean canMove = in.readBoolean();
 
             System.out.println("Client can move: " + canMove);
 
             // start client
-            new Client(boardPanel, boardManager, socket, canMove);
+            new Client(mineList, socket, canMove, dimension);
 
         } catch (Exception e) {
             e.printStackTrace();
