@@ -36,7 +36,7 @@ public class Minesweeper {
                 this.setFont(pixelFont); // Set for each tile
             } catch (IOException | FontFormatException e) {
                 e.printStackTrace();
-}
+            }
         }
         
         public void setFlag(boolean value) {this.flag = value;}

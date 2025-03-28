@@ -10,7 +10,7 @@ import org.example.Server.BoardManager.Tile;
 
 public class Client {
     // probably removed later
-    private final int tileSize = 75;
+    public final int tileSize = 75;
     private final int rows = 10;
     private final int cols = 10;
     private final int boardWidth = tileSize * rows;
@@ -27,6 +27,7 @@ public class Client {
     
     public Client(JPanel boardPanel, BoardManager boardManager, Socket socket, boolean canMove) throws IOException {
         System.out.println("Client: " + socket.getLocalSocketAddress());
+        
         // set up server connection
         this.output = new PrintWriter(socket.getOutputStream(), true);
         this.serverInput = new BufferedReader(new InputStreamReader(socket.getInputStream()));
@@ -118,39 +119,39 @@ public class Client {
                 }
             } catch (IOException e) {
                 e.printStackTrace();
-            }
+            } 
         }).start();
     }
 
     public static void main(String[] args) {
         try {
-        // default server address and port
-        String SERVER_ADDRESS = "localhost";
-        int SERVER_PORT = 5000;
+            // default server address and port
+            String SERVER_ADDRESS = "localhost";
+            int SERVER_PORT = 5000;
 
-        // if server address and port are provided
-        if (args.length == 1) {
-            SERVER_ADDRESS = args[0];
-            SERVER_PORT = Integer.parseInt(args[1]);
-        }
+            // if server address and port are provided
+            if (args.length == 1) {
+                SERVER_ADDRESS = args[0];
+                SERVER_PORT = Integer.parseInt(args[1]);
+            }
 
-        // connect to server
-        Socket socket = new Socket(SERVER_ADDRESS, SERVER_PORT);
-        System.out.println("Connected to server on " + SERVER_ADDRESS + ":" + SERVER_PORT);
+            // connect to server
+            Socket socket = new Socket(SERVER_ADDRESS, SERVER_PORT);
+            System.out.println("Connected to server on " + SERVER_ADDRESS + ":" + SERVER_PORT);
 
-        // get board from server
-        ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
-        BoardManager boardManager = (BoardManager) in.readObject();
-        JPanel boardPanel = boardManager.getBoardPanel();
+            // get board from server
+            ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
+            BoardManager boardManager = (BoardManager) in.readObject();
+            JPanel boardPanel = boardManager.getBoardPanel();
 
-        // check if client has first move
-        boolean canMove = in.readBoolean();
+            // check if client has first move
+            boolean canMove = in.readBoolean();
 
-        System.out.println("Client can move: " + canMove);
+            System.out.println("Client can move: " + canMove);
 
-        // start client
-        new Client(boardPanel, boardManager, socket, canMove);
-        
+            // start client
+            new Client(boardPanel, boardManager, socket, canMove);
+
         } catch (Exception e) {
             e.printStackTrace();
         }
