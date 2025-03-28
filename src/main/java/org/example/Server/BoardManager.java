@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Random;
 import java.awt.*;
 import javax.swing.*;
-
 import java.io.PrintWriter;
 import java.io.Serializable;
 
@@ -18,6 +17,16 @@ public class BoardManager implements Serializable {
         public Tile(int rowNumber, int colNumber) {
             this.rowNumber = rowNumber;
             this.colNumber = colNumber;
+
+            int tileSize = 75;
+
+            // Set enabled button look and color
+            this.setPreferredSize(new Dimension(tileSize, tileSize));
+            this.setBackground(new Color(192, 192, 192)); // light gray
+            this.setBorder(BorderFactory.createBevelBorder(0));
+            this.setFocusPainted(false);
+            this.setMargin(new Insets(0, 0, 0, 0));
+            this.setFont(new Font("Arial", Font.PLAIN, 20)); // set font, wont work for custom for some reason
         }
 
         public int getRow() {
@@ -57,15 +66,10 @@ public class BoardManager implements Serializable {
             for (int col = 0; col < cols; col++) {
                 Tile tile = new Tile(row, col);
                 board[row][col] = tile;
-
-                tile.setFocusable(false);
-                tile.setMargin(new Insets(0, 0, 0, 0));
-                tile.setFont(new Font("Arial", Font.PLAIN, 20));
                 
                 boardPanel.add(tile);
             }
         }
-
         this.setMines();
     }
 
@@ -98,7 +102,9 @@ public class BoardManager implements Serializable {
         int row = tile.rowNumber;
         int col = tile.colNumber;
         int mineCount = 0;
-        tile.setEnabled(false);
+        tile.setBackground(new Color(224, 224, 224));
+        tile.setBorder(BorderFactory.createLineBorder(Color.GRAY));
+        
         tilesClicked += 1;
 
         // count number of mines nearby
@@ -115,6 +121,18 @@ public class BoardManager implements Serializable {
         // update adjacent buttons to contain number of nearby mines
         if (mineCount > 0) {
             tile.setText(Integer.toString(mineCount));
+
+            // update colour based on number of mines nearby
+            switch (mineCount) {
+                case 1 -> tile.setForeground(Color.BLUE);
+                case 2 -> tile.setForeground(new Color(0, 128, 0)); // green
+                case 3 -> tile.setForeground(Color.RED);
+                case 4 -> tile.setForeground(new Color(0, 0, 128)); // dark blue
+                case 5 -> tile.setForeground(new Color(128, 0, 0)); // dark red
+                case 6 -> tile.setForeground(new Color(64, 224, 208)); // turquoise
+                case 7 -> tile.setForeground(Color.BLACK);
+                case 8 -> tile.setForeground(Color.DARK_GRAY);
+            }
         } else {
 
             // no mines nearby, recursive call all directions
@@ -195,7 +213,11 @@ public class BoardManager implements Serializable {
 
     // flag toggle
     public void registerFlag(Tile tile) {
-        if (tile.getIcon() == null && tile.getText().equals("")) {
+        if (tile.getText() != "") {
+            return;
+        }
+
+        if (tile.getIcon() == null) {
             tile.setIcon(resizedFlag);
         } else {
             tile.setIcon(null);

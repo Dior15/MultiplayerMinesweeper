@@ -41,8 +41,14 @@ public class ClientHandler extends Thread {
                 }
             }
             
-        }catch (Exception e) {
+        } catch (Exception e) {
             e.printStackTrace();
+        } finally {
+            try {
+                clientSocket.close();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }
     } 
 }
