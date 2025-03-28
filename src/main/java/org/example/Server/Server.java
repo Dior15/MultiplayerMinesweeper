@@ -37,6 +37,10 @@ public class Server {
     private static Image mineImage = new ImageIcon("src/main/resources/mine.png").getImage();
     private static ImageIcon resizedMine = new ImageIcon(mineImage.getScaledInstance(30, 30, Image.SCALE_DEFAULT));
 
+    // Holds the dimension of the board
+    private static int dimension;   // Leaving non-final for now; maybe have clients change the dimension from their perspective?
+                                      // Currently just reads as an argument from the terminal when running main()...defaults to 10
+
     // gracefully removes client from list
     public static void removeClient(Socket clientSocket) {
         synchronized (clients) {
@@ -106,7 +110,7 @@ public class Server {
                 // start game at maxClients clients
                 if (clients.size() == maxClients) {
                     System.out.println("Game started!");
-                    BoardManager boardManager = new BoardManager(resizedFlag, resizedMine); // create inital board
+                    BoardManager boardManager = new BoardManager(resizedFlag, resizedMine, dimension); // create inital board
 
                     // give one of the maxClients the first move
                     Random random = new Random();
@@ -145,7 +149,16 @@ public class Server {
         }
     }
 
+    private static void setDimension(String[] args) {
+      if (0 < args.length) {    // Checking to see if a dimension argument was passed
+        dimension = Integer.parseInt(args[0]);
+      } else {    // Defaulting to a dimension of 10
+        dimension = 10;
+      }
+    }
+
     public static void main(String[] args) {
+        setDimension(args);
         startServer();
     }
 }
