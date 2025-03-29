@@ -62,6 +62,8 @@ public class Server {
                 // give one of the maxClients the first move
                 Random random = new Random();
                 int firstMove = random.nextInt(maxClients);
+
+                System.out.println("Client " + players.get(firstMove).getId() + " gets the first move.");
                 
                 // send board to all clients
                 synchronized (clients) {
@@ -252,6 +254,7 @@ public class Server {
                 for (int i = 0; i < game.players.size(); i++) {
                     if (game.players.get(i).getId() == id) {
                         game.players.remove(i);
+                        removeClient(id); // remove client from client list
                         System.out.println("Client " + id + " left game " + game.name);
 
                         // Notify all players in the game that it has ended
