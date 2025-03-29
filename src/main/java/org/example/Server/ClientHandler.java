@@ -23,6 +23,9 @@ public class ClientHandler extends Thread {
             String command;
 
             while ((command = input.readLine()) != null) {
+                if (command.isEmpty()) {
+                    break; // Handle abrupt disconnection
+                }
                 String commandHeader = command.split(" ")[0];
                 
                 if (commandHeader.equals("JOIN_RANDOM")) {
@@ -58,13 +61,17 @@ public class ClientHandler extends Thread {
                 }
             }
             
+        } catch (java.net.SocketException e) {
+            System.out.println("Client disconnected: " + clientSocket.getRemoteSocketAddress());
+            Server.leaveGame(id);
+
         } catch (Exception e) {
             e.printStackTrace();
         } finally {
             try {
                 clientSocket.close();
             } catch (Exception e) {
-                e.printStackTrace();
+                System.err.println("Error closing socket: " + e.getMessage());
             }
         }
     } 

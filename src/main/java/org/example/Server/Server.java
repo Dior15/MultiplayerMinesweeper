@@ -2,6 +2,7 @@ package org.example.Server;
 import java.io.*;
 import java.net.*;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
@@ -96,11 +97,12 @@ public class Server {
     private static ArrayList<Game> games = new ArrayList<>(); 
 
     // gracefully removes client from list
-    public static void removeClient(Socket clientSocket) {
+    public static void removeClient(int id) {
         synchronized (clients) {
-            for (ServerClient client : clients) {
-                if (client.getClientSocket().equals(clientSocket)) {
-                    clients.remove(client);
+            for (int i = 0; i < clients.size(); i++) {
+                if (clients.get(i).getId() == id) {
+                    clients.remove(i);
+                    System.out.println("Client " + id + " disconnected.");
                     break;
                 }
             }
@@ -222,8 +224,7 @@ public class Server {
         game.players.add(clients.get(id)); // add client to game
         System.out.println("Client " + id + " created game " + name + " with ID: " + game.gameID);
 
-        if (game.players.size() == maxClients) {
-            System.out.println("Game started!");
+        if (game.players.size() == maxClients) {            
             // send board to all clients
             for (ServerClient clientSocket : game.players) {
                 final Socket c = clientSocket.getClientSocket();
@@ -237,6 +238,35 @@ public class Server {
                     out.flush();
                 } catch (IOException e) {
                     e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    // leave game
+    public static void leaveGame(int id) {
+        synchronized (clients) {
+            Iterator<Game> iterator = games.iterator();
+            while (iterator.hasNext()) {
+                Game game = iterator.next();
+                for (int i = 0; i < game.players.size(); i++) {
+                    if (game.players.get(i).getId() == id) {
+                        game.players.remove(i);
+                        System.out.println("Client " + id + " left game " + game.name);
+
+                        // Notify all players in the game that it has ended
+                        for (ServerClient clientSocket : game.players) {
+                            broadcastTo("GAMEOVER " + clientSocket.getId());
+                        }
+
+                        break;
+                    }
+                }
+
+                if (game.players.size() == 0) {
+                    games.remove(game); 
+                    System.out.println("Game " + game.name + " has ended.");
+                    break;
                 }
             }
         }
@@ -256,7 +286,7 @@ public class Server {
 
                 System.out.println("Client connected from " + client.getClientSocket().getRemoteSocketAddress());
 
-                // start client handler
+                // start a new thread for each client
                 new ClientHandler(client.getClientSocket(), client.getId()).start();
             }
 
