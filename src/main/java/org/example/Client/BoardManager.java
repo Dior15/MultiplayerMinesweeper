@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.Random;
 import java.awt.*;
 import javax.swing.*;
+
+import java.io.File;
+import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.Serializable;
 
@@ -26,7 +29,17 @@ public class BoardManager implements Serializable {
             this.setBorder(BorderFactory.createBevelBorder(0));
             this.setFocusPainted(false);
             this.setMargin(new Insets(0, 0, 0, 0));
-            this.setFont(new Font("Arial", Font.PLAIN, 20)); // set font, wont work for custom for some reason
+            
+            // Custom Font
+            try {
+                 Font pixelFont = Font.createFont(Font.TRUETYPE_FONT, new File("src/main/resources/PressStart2P-Regular.ttf")).deriveFont(30f);
+                 GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
+                 ge.registerFont(pixelFont);
+                 
+                 this.setFont(pixelFont); // Set for each tile
+            } catch (IOException | FontFormatException e) {
+                 e.printStackTrace();
+            }
         }
 
         public int getRow() {
@@ -55,14 +68,21 @@ public class BoardManager implements Serializable {
     JPanel boardPanel = new JPanel();
 
     public BoardManager(ImageIcon resizedFlag, ImageIcon resizedMine, int dimension) {
-      this.resizedMine = resizedMine;
-      this.resizedFlag = resizedFlag;
-      
-      this.rows = dimension;    // Setting the dimensions of the board to be played on
-      this.cols = dimension;
-      this.board = new Tile[rows][cols];
-      
-      boardPanel.setLayout(new GridLayout(rows, cols));
+        this.resizedMine = resizedMine;
+        this.resizedFlag = resizedFlag;
+        
+        this.rows = dimension;    // Setting the dimensions of the board to be played on
+        this.cols = dimension;
+        this.board = new Tile[rows][cols];
+        
+        boardPanel.setLayout(new GridLayout(rows, cols));
+
+        // Sets default metal look for game board
+        try {
+            UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName()); // This is Metal
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
         // generate board
         for (int row = 0; row < rows; row++) {
@@ -134,7 +154,8 @@ public class BoardManager implements Serializable {
 
             // no mines nearby, recursive call all directions
             tile.setText("0");
-            tile.setEnabled(false);
+            // tile.setEnabled(false);
+            tile.setForeground(new Color(224, 224, 224)); // Sets color to match background, feel free to change if you wanna see the 0
             for (int i = row - 1; i <= row + 1; i++) {
                 for (int j = col - 1; j <= col + 1; j++) {
                     if (i >= 0 && i < rows && j >= 0 && j < cols) {
