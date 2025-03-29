@@ -162,15 +162,10 @@ public class Main {
         
         JLabel title = new JLabel("MineSweeper Multiplayer");
         title.setFont(new Font("Arial", Font.PLAIN, 40));
-        JLabel instructions = new JLabel("Please make sure the server is running before starting the client.");
-        instructions.setFont(new Font("Arial", Font.PLAIN, 20));
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
-        instructions.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         panel.add(title);
         panel.add(Box.createRigidArea(new Dimension(0, 20)));
-        panel.add(instructions);
-        panel.add(Box.createRigidArea(new Dimension(0, 10)));
 
         return frame;
     }
@@ -221,11 +216,16 @@ public class Main {
             }
 
             // connect to server
-            socket = new Socket(SERVER_ADDRESS, SERVER_PORT);
-            output = new PrintWriter(socket.getOutputStream(), true);
-            System.out.println("Connected to server on " + SERVER_ADDRESS + ":" + SERVER_PORT);
+            try {
+                socket = new Socket(SERVER_ADDRESS, SERVER_PORT);
+                output = new PrintWriter(socket.getOutputStream(), true);
+                System.out.println("Connected to server on " + SERVER_ADDRESS + ":" + SERVER_PORT);
+            } catch (java.net.ConnectException e) {
+                JOptionPane.showMessageDialog(null, "Unable to connect to the server. Please ensure the server is running and try again.", "Connection Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
 
-             // get board from server
+            // get board from server
             ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
             
             @SuppressWarnings("unchecked")
