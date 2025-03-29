@@ -19,12 +19,32 @@ public class ClientHandler extends Thread {
          try (
             BufferedReader input = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
         ) {     
-            System.out.println("Client connected from " + clientSocket.getRemoteSocketAddress());
+            System.out.println("Client from " + clientSocket.getRemoteSocketAddress());
             String command;
 
             while ((command = input.readLine()) != null) {
+                if (command.isEmpty()) {
+                    break; // Handle abrupt disconnection
+                }
                 String commandHeader = command.split(" ")[0];
                 
+                if (commandHeader.equals("JOIN_RANDOM")) {
+                    Server.joinRandomGame(id);
+                }
+
+                if (commandHeader.equals("JOIN")) {
+                    String gameID = command.split(" ")[1];
+                    Server.joinGameByID(gameID, id);
+                }
+
+                if (commandHeader.equals("CREATE")) {
+                    String name = command.split(" ")[1];
+                    int dimension = Integer.parseInt(command.split(" ")[2]);
+                    String difficulty = command.split(" ")[3];
+                    boolean publicGame = true; // not implemented yet
+                    Server.createGame(name, dimension, difficulty, publicGame, id);
+                }
+
                 // used for inital click
                 if (commandHeader.equals("COORD")) {
                     Server.broadcast(command + " " + id);
@@ -41,13 +61,17 @@ public class ClientHandler extends Thread {
                 }
             }
             
+        } catch (java.net.SocketException e) {
+            System.out.println("Client disconnected: " + clientSocket.getRemoteSocketAddress());
+            Server.leaveGame(id);
+
         } catch (Exception e) {
             e.printStackTrace();
         } finally {
             try {
                 clientSocket.close();
             } catch (Exception e) {
-                e.printStackTrace();
+                System.err.println("Error closing socket: " + e.getMessage());
             }
         }
     } 

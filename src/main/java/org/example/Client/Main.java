@@ -1,0 +1,246 @@
+package org.example.Client;
+
+import javax.swing.*;
+import java.awt.*;
+import java.io.ObjectInputStream;
+import java.io.PrintWriter;
+import java.net.Socket;
+import java.util.ArrayList;
+
+public class Main {
+    private static PrintWriter output;
+    private static Socket socket;
+
+    private static JPanel createGame() {
+        JPanel createGamePanel = new JPanel();
+        createGamePanel.setLayout(new BoxLayout(createGamePanel, BoxLayout.Y_AXIS));
+        createGamePanel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        createGamePanel.setMaximumSize(new Dimension(400, 300));
+
+        JLabel createGameLabel = new JLabel("Create New Game");
+        createGameLabel.setFont(new Font("Arial", Font.PLAIN, 25));
+        createGameLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JTextField gameNameField = new JTextField();
+        gameNameField.setMaximumSize(new Dimension(300, 40));
+        gameNameField.setAlignmentX(Component.CENTER_ALIGNMENT);
+        gameNameField.setOpaque(false);
+        gameNameField.setBorder(BorderFactory.createTitledBorder("Game Name"));
+
+        JTextArea gameDimension = new JTextArea();
+        gameDimension.setMaximumSize(new Dimension(300, 40));
+        gameDimension.setAlignmentX(Component.CENTER_ALIGNMENT);
+        gameDimension.setOpaque(false);
+        gameDimension.setBorder(BorderFactory.createTitledBorder("Game Dimension (eg. 10)"));
+
+        JComboBox<String> gameDifficulty = new JComboBox<>();
+        gameDifficulty.addItem("Easy");
+        gameDifficulty.addItem("Medium");
+        gameDifficulty.addItem("Hard");
+        gameDifficulty.setMaximumSize(new Dimension(300, 60));
+        gameDifficulty.setFont(new Font("Arial", Font.PLAIN, 18));
+        gameDifficulty.setAlignmentX(Component.CENTER_ALIGNMENT);
+        gameDifficulty.setOpaque(false);
+        gameDifficulty.setBorder(BorderFactory.createTitledBorder("Game Difficulty"));
+
+        JButton createGameButton = new JButton("Create Game");
+        createGameButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        createGameButton.setMaximumSize(new Dimension(300, 30));
+
+        createGamePanel.add(createGameLabel);
+        createGamePanel.add(Box.createRigidArea(new Dimension(0, 10)));
+        createGamePanel.add(gameNameField);
+        createGamePanel.add(Box.createRigidArea(new Dimension(0, 10)));
+        createGamePanel.add(gameDimension);
+        createGamePanel.add(Box.createRigidArea(new Dimension(0, 10)));
+        createGamePanel.add(gameDifficulty);
+        createGamePanel.add(Box.createRigidArea(new Dimension(0, 10)));
+        createGamePanel.add(createGameButton);
+
+        createGameButton.addActionListener(e -> {
+            String gameName = gameNameField.getText();
+            String dimension = gameDimension.getText();
+            String difficulty = (String) gameDifficulty.getSelectedItem();
+
+            // error handling
+            if (gameName.isEmpty() || dimension.isEmpty()) {
+                JOptionPane.showMessageDialog(createGamePanel, "Please fill out all fields", "Error", JOptionPane.ERROR_MESSAGE);
+            } else if (!dimension.matches("[0-9]+")) {
+                JOptionPane.showMessageDialog(createGamePanel, "Please enter a valid dimension (Integer)", "Error", JOptionPane.ERROR_MESSAGE);
+            } else if (Integer.parseInt(dimension) < 10) {
+                JOptionPane.showMessageDialog(createGamePanel, "Please enter a dimension greater than 10", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+            else {
+                output.println("CREATE " + gameName + " " + dimension + " " + difficulty);
+            }
+        });
+
+        return createGamePanel;
+    }
+
+    private static JPanel joinRandom() {
+        JPanel joinRandomPanel = new JPanel();
+        joinRandomPanel.setLayout(new BoxLayout(joinRandomPanel, BoxLayout.Y_AXIS));
+        joinRandomPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        joinRandomPanel.setMaximumSize(new Dimension(400, 300));
+
+        JLabel joinRandomLabel = new JLabel("Join Random Game");
+        joinRandomLabel.setFont(new Font("Arial", Font.PLAIN, 25));
+        joinRandomLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JButton joinRandomButton = new JButton("Join Random Game");
+        joinRandomButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        joinRandomButton.setMaximumSize(new Dimension(300, 30));
+
+        joinRandomPanel.add(joinRandomLabel);
+        joinRandomPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+        joinRandomPanel.add(joinRandomButton);
+
+        joinRandomButton.addActionListener(e -> {
+            // send request to server to join random game
+            output.println("JOIN_RANDOM");
+        });
+
+        return joinRandomPanel;
+    }
+
+    private static JPanel joinID() {
+        JPanel joinIDPanel = new JPanel();
+        joinIDPanel.setLayout(new BoxLayout(joinIDPanel, BoxLayout.Y_AXIS));
+        joinIDPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        joinIDPanel.setMaximumSize(new Dimension(400, 300));
+
+        JLabel joinIDLabel = new JLabel("Join Game by ID");
+        joinIDLabel.setFont(new Font("Arial", Font.PLAIN, 25));
+        joinIDLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JTextField gameIDField = new JTextField();
+        gameIDField.setMaximumSize(new Dimension(300, 40));
+        gameIDField.setAlignmentX(Component.CENTER_ALIGNMENT);
+        gameIDField.setOpaque(false);
+        gameIDField.setBorder(BorderFactory.createTitledBorder("Game ID"));
+
+        JButton joinIDButton = new JButton("Join Game");
+        joinIDButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        joinIDButton.setMaximumSize(new Dimension(300, 30));
+
+        joinIDPanel.add(joinIDLabel);
+        joinIDPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+        joinIDPanel.add(gameIDField);
+        joinIDPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+        joinIDPanel.add(joinIDButton);
+
+        joinIDButton.addActionListener(e -> {
+            String gameID = gameIDField.getText();
+
+            // error handling
+            if (gameID.isEmpty()) {
+                JOptionPane.showMessageDialog(joinIDPanel, "Please fill out all fields", "Error", JOptionPane.ERROR_MESSAGE);
+            } else {
+                output.println("JOIN " + gameID);
+            }
+        });
+
+        return joinIDPanel;
+    }
+
+    private static JFrame createMenu(JPanel panel) {
+        JFrame frame = new JFrame("MineSweeper Multiplayer");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setSize(800, 600);
+        frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
+        frame.setLayout(new BorderLayout());
+
+        // set modern look and feel
+        try {
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        
+        JLabel title = new JLabel("MineSweeper Multiplayer");
+        title.setFont(new Font("Arial", Font.PLAIN, 40));
+        JLabel instructions = new JLabel("Please make sure the server is running before starting the client.");
+        instructions.setFont(new Font("Arial", Font.PLAIN, 20));
+        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+        instructions.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        panel.add(title);
+        panel.add(Box.createRigidArea(new Dimension(0, 20)));
+        panel.add(instructions);
+        panel.add(Box.createRigidArea(new Dimension(0, 10)));
+
+        return frame;
+    }
+
+    public static void main(String[] args) {
+        JPanel panel = new JPanel();
+        JFrame frame = createMenu(panel);    
+
+        JPanel createGamePanel = createGame();
+        JPanel joinRandomPanel = joinRandom();
+        JPanel joinIDPanel = joinID();
+
+        JPanel mainPanel = new JPanel(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+
+        JPanel rightPanel = new JPanel();
+        rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
+        rightPanel.setPreferredSize(new Dimension(500, 400)); 
+        rightPanel.add(joinRandomPanel);
+        rightPanel.add(joinIDPanel);
+
+        createGamePanel.setPreferredSize(new Dimension(500, 400)); 
+
+        // Constraints for createGamePanel
+        gbc.gridx = 0;
+        gbc.weightx = 0.5;
+        gbc.anchor = GridBagConstraints.EAST;
+        mainPanel.add(createGamePanel, gbc);
+
+        // Constraints for rightPanel
+        gbc.gridx = 1;
+        gbc.anchor = GridBagConstraints.WEST;
+        mainPanel.add(rightPanel, gbc);
+
+        panel.add(mainPanel);
+        frame.add(panel, BorderLayout.CENTER);
+        frame.setVisible(true);
+
+        try {
+            // default server address and port
+            String SERVER_ADDRESS = "localhost";
+            int SERVER_PORT = 5000;
+
+            // if server address and port are provided
+            if (args.length == 1) {
+                SERVER_ADDRESS = args[0];
+                SERVER_PORT = Integer.parseInt(args[1]);
+            }
+
+            // connect to server
+            socket = new Socket(SERVER_ADDRESS, SERVER_PORT);
+            output = new PrintWriter(socket.getOutputStream(), true);
+            System.out.println("Connected to server on " + SERVER_ADDRESS + ":" + SERVER_PORT);
+
+             // get board from server
+            ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
+            
+            @SuppressWarnings("unchecked")
+            ArrayList<Integer[]> mineList = (ArrayList<Integer[]>) in.readObject();
+
+            // check if client has first move
+            int dimension = in.readInt();
+            boolean canMove = in.readBoolean();
+
+            System.out.println("Client can move: " + canMove);
+
+            // start client
+            new Client(mineList, socket, canMove, dimension);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
