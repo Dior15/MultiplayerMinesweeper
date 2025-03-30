@@ -41,8 +41,9 @@ public class ClientHandler extends Thread {
                     String name = command.split(" ")[1];
                     int dimension = Integer.parseInt(command.split(" ")[2]);
                     String difficulty = command.split(" ")[3];
+                    String gameID = command.split(" ")[4];
                     boolean publicGame = true; // not implemented yet
-                    Server.createGame(name, dimension, difficulty, publicGame, id);
+                    Server.createGame(name, dimension, difficulty, publicGame, id, gameID);
                 }
 
                 // used for inital click
@@ -58,6 +59,11 @@ public class ClientHandler extends Thread {
                 // sends to clients game is over
                 if (commandHeader.equals("GAMEOVER")) {
                     Server.broadcast(commandHeader + " " + id);
+                }
+
+                // leave game
+                if (commandHeader.equals("LEAVE")) {
+                    Server.leaveGame(id);
                 }
             }
             

@@ -37,8 +37,8 @@ public class Server {
         private boolean publicGame;
         private ArrayList<ServerClient> players = new ArrayList<>();
 
-        public Game(String name, int dimension, ArrayList<Integer[]> mineList, String difficulty, boolean publicGame) {
-            this.gameID = UUID.randomUUID().toString().replace("-", "").substring(0, 6); // generate unique 6-character game ID
+        public Game(String name, int dimension, ArrayList<Integer[]> mineList, String difficulty, boolean publicGame, String gameID) {
+            this.gameID = gameID;
             this.name = name;
             this.dimension = dimension;
             this.mineList = mineList;
@@ -218,9 +218,9 @@ public class Server {
     }
 
     // create new game 
-    public static void createGame(String name, int dimension, String difficulty, boolean publicGame, int id) {
+    public static void createGame(String name, int dimension, String difficulty, boolean publicGame, int id, String gameID) {
         ArrayList<Integer[]> mineList = generateMines(difficulty, dimension);
-        Game game = new Game(name, dimension, mineList, difficulty, publicGame);
+        Game game = new Game(name, dimension, mineList, difficulty, publicGame, gameID);
         games.add(game);
 
         game.players.add(clients.get(id)); // add client to game
