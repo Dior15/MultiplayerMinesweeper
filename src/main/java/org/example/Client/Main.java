@@ -2,14 +2,11 @@ package org.example.Client;
 
 import javax.swing.*;
 
-import org.example.Server.Server;
-
 import java.awt.*;
 import java.io.ObjectInputStream;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.ArrayList;
-import java.awt.event.*;
 import java.util.UUID;
 
 public class Main {
@@ -74,8 +71,8 @@ public class Main {
                 JOptionPane.showMessageDialog(createGamePanel, "Please fill out all fields", "Error", JOptionPane.ERROR_MESSAGE);
             } else if (!dimension.matches("[0-9]+")) {
                 JOptionPane.showMessageDialog(createGamePanel, "Please enter a valid dimension (Integer)", "Error", JOptionPane.ERROR_MESSAGE);
-            } else if (Integer.parseInt(dimension) < 10) {
-                JOptionPane.showMessageDialog(createGamePanel, "Please enter a dimension greater than 10", "Error", JOptionPane.ERROR_MESSAGE);
+            } else if (Integer.parseInt(dimension) < 10 || Integer.parseInt(dimension) > 20) {
+                JOptionPane.showMessageDialog(createGamePanel, "Please enter a dimension greater than 10 and less than 20", "Error", JOptionPane.ERROR_MESSAGE);
             }
             else {
                 output.println("CREATE " + gameName + " " + dimension + " " + difficulty + " " + gameID);
