@@ -9,7 +9,7 @@ import java.awt.event.*;
 
 public class Client {
     // probably removed later
-    public final int tileSize = 75;
+    public int tileSize = 0;
     private final int rows;
     private final int cols;
     private final int boardWidth;
@@ -40,10 +40,11 @@ public class Client {
         this.boardPanel = boardManager.getBoardPanel();
 
         // Setting up dimensions and dependant variables
-        rows = boardManager.getRows();
-        cols = boardManager.getCols();
-        boardWidth = tileSize * rows;
-        boardHeight = tileSize * cols;
+        this.rows = boardManager.getRows();
+        this.cols = boardManager.getCols();
+        this.boardWidth = 750;
+        this.boardHeight = 750;
+        this.tileSize = boardWidth / cols; // size of each tile in pixels
 
         // set up main frame
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
