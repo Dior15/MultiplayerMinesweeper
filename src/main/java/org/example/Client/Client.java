@@ -27,6 +27,7 @@ public class Client {
     JPanel panel = new JPanel();
     BoardManager boardManager;
     JPanel boardPanel = new JPanel();
+    private JLabel livesLabel;
 
     private final PrintWriter output;
     private final BufferedReader serverInput;
@@ -54,10 +55,22 @@ public class Client {
         frame.setResizable(false);
 
         // set up panel for text, information, etc...
-        panel.setFont(new Font("Arial", Font.PLAIN, 20));
         panel.setOpaque(true);
+        panel.setLayout(new FlowLayout(FlowLayout.CENTER, 20, 10));
+        livesLabel = new JLabel("Lives: " + lives);
+        livesLabel.setHorizontalAlignment(SwingConstants.LEFT);
+        panel.add(livesLabel);
 
-        panel.setLayout(new BorderLayout());
+        try {
+            Font pixelFont = Font.createFont(Font.TRUETYPE_FONT, new File("src/main/resources/PressStart2P-Regular.ttf")).deriveFont(20f);
+            GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
+            ge.registerFont(pixelFont);
+            
+            livesLabel.setFont(pixelFont); // Set for each tile
+       } catch (IOException | FontFormatException e) {
+            e.printStackTrace();
+       }
+
         frame.add(panel, BorderLayout.NORTH);
 
         // set up board
@@ -123,6 +136,10 @@ public class Client {
                         }
                     } else if (commandHeader.equals("MINE")) {
                         Client.this.lives -= 1;
+                        // Updates lives label
+                        SwingUtilities.invokeLater(() -> {
+                            livesLabel.setText("Lives: " + Client.this.lives);
+                        });
                     } else if (commandHeader.equals("GAMEOVER")) {
                         // will update later for a proper game over (we also need GUI for this)
                         System.out.println("Player " + commandArgs[0] + " LOST");
