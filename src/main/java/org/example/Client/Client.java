@@ -48,7 +48,6 @@ public class Client {
         this.tileSize = boardWidth / cols; // size of each tile in pixels
 
         // set up main frame
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setSize(boardWidth, boardHeight);
         frame.setLocationRelativeTo(null);
         frame.setLayout(new BorderLayout());
