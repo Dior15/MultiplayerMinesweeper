@@ -127,7 +127,7 @@ public class Client {
                         System.out.println("Player " + commandArgs[0] + " LOST");
                         boardManager.toggleGameOver();
                         // boardManager.revealMines();
-                    }
+                    } 
                 }
             } catch (IOException e) {
                 e.printStackTrace();

@@ -1,14 +1,20 @@
 package org.example.Client;
 
 import javax.swing.*;
+
+import org.example.Server.Server;
+
 import java.awt.*;
 import java.io.ObjectInputStream;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.ArrayList;
+import java.awt.event.*;
+import java.util.UUID;
 
 public class Main {
     private static PrintWriter output;
+    private static ObjectInputStream input;
     private static Socket socket;
 
     private static JPanel createGame() {
@@ -61,6 +67,7 @@ public class Main {
             String gameName = gameNameField.getText();
             String dimension = gameDimension.getText();
             String difficulty = (String) gameDifficulty.getSelectedItem();
+            String gameID = UUID.randomUUID().toString().replace("-", "").substring(0, 6);
 
             // error handling
             if (gameName.isEmpty() || dimension.isEmpty()) {
@@ -71,7 +78,49 @@ public class Main {
                 JOptionPane.showMessageDialog(createGamePanel, "Please enter a dimension greater than 10", "Error", JOptionPane.ERROR_MESSAGE);
             }
             else {
-                output.println("CREATE " + gameName + " " + dimension + " " + difficulty);
+                output.println("CREATE " + gameName + " " + dimension + " " + difficulty + " " + gameID);
+
+                // clear all frame components
+                JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(createGamePanel);
+                frame.getContentPane().removeAll();
+                frame.repaint();
+
+                // centered loading screen
+                JPanel loadingPanel = new JPanel();
+                loadingPanel.setLayout(new BoxLayout(loadingPanel, BoxLayout.Y_AXIS));
+                loadingPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
+                loadingPanel.setMaximumSize(new Dimension(400, 300));
+
+                JLabel loadingLabel = new JLabel("Waiting for players...");
+                loadingLabel.setFont(new Font("Arial", Font.PLAIN, 25));
+                loadingLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+                loadingPanel.add(loadingLabel);
+                loadingPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+
+                loadingPanel.add(new JLabel("Game ID: " + gameID));
+                loadingPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+
+                loadingPanel.add(new JLabel("Game Name: " + gameName));
+                loadingPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+
+                loadingPanel.add(new JLabel("Game Difficulty: " + difficulty));
+                loadingPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+
+                JButton cancelButton = new JButton("Cancel Game");
+                cancelButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+                cancelButton.setMaximumSize(new Dimension(300, 30));
+                loadingPanel.add(cancelButton);
+
+                cancelButton.addActionListener(e1 -> {
+                    output.println("LEAVE");
+                    JOptionPane.showMessageDialog(loadingPanel, "Game cancelled", "Cancelled", JOptionPane.INFORMATION_MESSAGE);
+                    frame.dispose();
+                    createMenu();
+                });
+                
+                frame.add(loadingPanel, BorderLayout.CENTER);
+                frame.revalidate();
             }
         });
 
@@ -170,7 +219,7 @@ public class Main {
         return frame;
     }
 
-    public static void main(String[] args) {
+    private static void createMenu() {
         JPanel panel = new JPanel();
         JFrame frame = createMenu(panel);    
 
@@ -203,6 +252,11 @@ public class Main {
         panel.add(mainPanel);
         frame.add(panel, BorderLayout.CENTER);
         frame.setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        // set up main frame
+        createMenu();
 
         try {
             // default server address and port
@@ -219,21 +273,19 @@ public class Main {
             try {
                 socket = new Socket(SERVER_ADDRESS, SERVER_PORT);
                 output = new PrintWriter(socket.getOutputStream(), true);
+                input = new ObjectInputStream(socket.getInputStream());
                 System.out.println("Connected to server on " + SERVER_ADDRESS + ":" + SERVER_PORT);
             } catch (java.net.ConnectException e) {
                 JOptionPane.showMessageDialog(null, "Unable to connect to the server. Please ensure the server is running and try again.", "Connection Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
-
-            // get board from server
-            ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
             
             @SuppressWarnings("unchecked")
-            ArrayList<Integer[]> mineList = (ArrayList<Integer[]>) in.readObject();
+            ArrayList<Integer[]> mineList = (ArrayList<Integer[]>) input.readObject();
 
             // check if client has first move
-            int dimension = in.readInt();
-            boolean canMove = in.readBoolean();
+            int dimension = input.readInt();
+            boolean canMove = input.readBoolean();
 
             System.out.println("Client can move: " + canMove);
 
