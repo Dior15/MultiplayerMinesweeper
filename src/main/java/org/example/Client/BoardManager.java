@@ -65,6 +65,10 @@ public class BoardManager implements Serializable {
     private ImageIcon resizedMine;
     private ImageIcon resizedFlag;
 
+    public final int turnDuration = 10;   // Duration of a turn, value for the timer to count down from; CHANGE THIS VALUE WHEN SETTING WITH USER INPUT
+    public int turnTimeRemaining = turnDuration;    // Current value of the turn timer's count down
+    private TimerTick timerTick;    // Runnable object thread that acts as the timer countdown
+
     JPanel boardPanel = new JPanel();
 
     public BoardManager(ImageIcon resizedFlag, ImageIcon resizedMine, int dimension) {
@@ -206,15 +210,25 @@ public class BoardManager implements Serializable {
     public boolean registerClick(Tile tile, int lives, PrintWriter output) {
         boolean firstClick = false;
 
+        if (tile.getIcon() == null && !(tile.getText().equals("0") || tile.getText().equals("1") || tile.getText().equals("2") || tile.getText().equals("3") || tile.getText().equals("4") || tile.getText().equals("5") || tile.getText().equals("6") || tile.getText().equals("7") || tile.getText().equals("8") || tile.getText().equals("9"))) {
+          // Sorry for this super long if condition...Prevents the timer from resetting if the user clicks a non-empty icon
+          this.turnTimeRemaining = BoardManager.this.turnDuration;   // Resetting the turn timer when the user clicks
+        }
+
         if (tile.getIcon() == null) {
             // check if first move, if so, move mines
             if (tilesClicked == 0) {
                 ensureSafeFirstClick(tile);
                 firstClick = true;
+                timerTick = new TimerTick(output, lives);   // Creating an object for the turn timer thread
+                new Thread(timerTick).start();              // Starting the turn timer thread
             }
 
             if (mineList.contains(tile)) {
                 tile.setIcon(resizedMine);
+                if (tilesClicked != 0) {            // Prevents this from running if the first tile is a mine that needs to be repositioned
+                  this.timerTick.reduceLives();     // Updating the lives variable within the turn timer thread when a mine is hit
+                }
 
                 if (lives == 0) {
                     output.println("GAMEOVER"); // client ran out of lives, broadcast to all clients
@@ -264,5 +278,39 @@ public class BoardManager implements Serializable {
 
     public int getCols() {
       return this.cols;
+    }
+
+    public class TimerTick implements Runnable {
+      PrintWriter output;
+      volatile int lives;
+      TimerTick(PrintWriter output, int lives) {
+        this.output = output;
+        this.lives = lives;
+      }
+
+      public void reduceLives() {                                                     // For subtracting lives from outside of the object
+        this.lives--;
+      }
+
+      public void run() {
+        while (0 < this.lives && !BoardManager.this.gameOver) {                       // This will run as long as this client has lives remaining and as long as the game is not over as declared by another client
+          try {
+            Thread.sleep(1000);                                                       // Causes this to run once every second
+            output.println("TIMER " + BoardManager.this.turnTimeRemaining);
+            BoardManager.this.turnTimeRemaining--;                                    // Decrementing the timer
+            if (BoardManager.this.turnTimeRemaining < 0) {                            // When the turn timer runs out
+              output.println("MINE");                                               // Deduct life when turn timer runs out
+              this.lives--;                                                           // Decrementing the local life tracker
+              BoardManager.this.turnTimeRemaining = BoardManager.this.turnDuration;   // Resetting the turn timer
+            }
+          } catch (InterruptedException e) {
+            e.printStackTrace();
+          }
+        }                                                                             // Runs once the game over condition has been met
+        if (this.lives <= 0) {                                                        // Only runs this for the losing player, prevents from running on client that receives game over command from losing client
+          output.println("GAMEOVER");                                               // Sending the game over command
+          revealMines();                                                              // Revealing mines for the player that lost
+        }
+      }
     }
 }

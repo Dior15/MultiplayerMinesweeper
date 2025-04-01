@@ -28,6 +28,7 @@ public class Client {
     BoardManager boardManager;
     JPanel boardPanel = new JPanel();
     private JLabel livesLabel;
+    private JLabel turnTimerLabel;
 
     private final PrintWriter output;
     private final BufferedReader serverInput;
@@ -59,6 +60,9 @@ public class Client {
         livesLabel = new JLabel("Lives: " + lives);
         livesLabel.setHorizontalAlignment(SwingConstants.LEFT);
         panel.add(livesLabel);
+        turnTimerLabel = new JLabel("Timer: ");
+        turnTimerLabel.setHorizontalAlignment(SwingConstants.LEFT);
+        panel.add(turnTimerLabel);
 
         try {
             Font pixelFont = Font.createFont(Font.TRUETYPE_FONT, new File("src/main/resources/PressStart2P-Regular.ttf")).deriveFont(20f);
@@ -66,6 +70,7 @@ public class Client {
             ge.registerFont(pixelFont);
             
             livesLabel.setFont(pixelFont); // Set for each tile
+            turnTimerLabel.setFont(pixelFont);
        } catch (IOException | FontFormatException e) {
             e.printStackTrace();
        }
@@ -103,6 +108,7 @@ public class Client {
                     }
                 }
             );
+          new Thread(new RefreshTurnTimer()).start();   // Starting up the thread that refreshes the time remaining in the UI
         }
 
         // Listen to server for updates
@@ -144,11 +150,26 @@ public class Client {
                         System.out.println("Player " + commandArgs[0] + " LOST");
                         boardManager.toggleGameOver();
                         // boardManager.revealMines();
-                    } 
+                    }
+
+                    System.out.println(commandArgs[0]);
                 }
             } catch (IOException e) {
                 e.printStackTrace();
             } 
         }).start();
+    }
+
+    private class RefreshTurnTimer implements Runnable {    // Refreshes the turn time remaining on the UI every 0.2 seconds
+      public void run() {
+        while (!Client.this.boardManager.isGameOver()) {
+          turnTimerLabel.setText("Time: " + Client.this.boardManager.turnTimeRemaining);
+          try {
+            Thread.sleep(200);
+          } catch (InterruptedException e) {
+            e.printStackTrace();
+          }
+        }
+      }
     }
 }
