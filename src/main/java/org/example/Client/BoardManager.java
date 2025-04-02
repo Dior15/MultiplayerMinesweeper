@@ -65,19 +65,22 @@ public class BoardManager implements Serializable {
     private ImageIcon resizedMine;
     private ImageIcon resizedFlag;
 
-    public final int turnDuration = 10;   // Duration of a turn, value for the timer to count down from; CHANGE THIS VALUE WHEN SETTING WITH USER INPUT
-    public int turnTimeRemaining = turnDuration;    // Current value of the turn timer's count down
+    public final int turnDuration;   // Duration of a turn, value for the timer to count down from; CHANGE THIS VALUE WHEN SETTING WITH USER INPUT
+    public int turnTimeRemaining;    // Current value of the turn timer's count down
     private TimerTick timerTick;    // Runnable object thread that acts as the timer countdown
 
     JPanel boardPanel = new JPanel();
 
-    public BoardManager(ImageIcon resizedFlag, ImageIcon resizedMine, int dimension) {
+    public BoardManager(ImageIcon resizedFlag, ImageIcon resizedMine, int dimension, int turnLength) {
         this.resizedMine = resizedMine;
         this.resizedFlag = resizedFlag;
         
         this.rows = dimension;    // Setting the dimensions of the board to be played on
         this.cols = dimension;
         this.board = new Tile[rows][cols];
+
+        this.turnDuration = turnLength;
+        this.turnTimeRemaining = this.turnDuration;
         
         boardPanel.setLayout(new GridLayout(rows, cols));
 
@@ -293,23 +296,25 @@ public class BoardManager implements Serializable {
       }
 
       public void run() {
-        while (0 < this.lives && !BoardManager.this.gameOver) {                       // This will run as long as this client has lives remaining and as long as the game is not over as declared by another client
-          try {
-            Thread.sleep(1000);                                                       // Causes this to run once every second
-            output.println("TIMER " + BoardManager.this.turnTimeRemaining);
-            BoardManager.this.turnTimeRemaining--;                                    // Decrementing the timer
-            if (BoardManager.this.turnTimeRemaining < 0) {                            // When the turn timer runs out
-              output.println("MINE");                                               // Deduct life when turn timer runs out
-              this.lives--;                                                           // Decrementing the local life tracker
-              BoardManager.this.turnTimeRemaining = BoardManager.this.turnDuration;   // Resetting the turn timer
+        if (BoardManager.this.turnDuration != 0) {    // If timed turns are disabled, this thread just ends
+          while (0 <= this.lives && !BoardManager.this.gameOver) {                       // This will run as long as this client has lives remaining and as long as the game is not over as declared by another client
+            try {
+              Thread.sleep(1000);                                                       // Causes this to run once every second
+              output.println("TIMER " + BoardManager.this.turnTimeRemaining);
+              BoardManager.this.turnTimeRemaining--;                                    // Decrementing the timer
+              if (BoardManager.this.turnTimeRemaining < 0) {                            // When the turn timer runs out
+                output.println("MINE");                                               // Deduct life when turn timer runs out
+                this.lives--;                                                           // Decrementing the local life tracker
+                BoardManager.this.turnTimeRemaining = BoardManager.this.turnDuration;   // Resetting the turn timer
+              }
+            } catch (InterruptedException e) {
+              e.printStackTrace();
             }
-          } catch (InterruptedException e) {
-            e.printStackTrace();
+          }                                                                             // Runs once the game over condition has been met
+          if (this.lives <= 0) {                                                        // Only runs this for the losing player, prevents from running on client that receives game over command from losing client
+            output.println("GAMEOVER");                                               // Sending the game over command
+            revealMines();                                                              // Revealing mines for the player that lost
           }
-        }                                                                             // Runs once the game over condition has been met
-        if (this.lives <= 0) {                                                        // Only runs this for the losing player, prevents from running on client that receives game over command from losing client
-          output.println("GAMEOVER");                                               // Sending the game over command
-          revealMines();                                                              // Revealing mines for the player that lost
         }
       }
     }

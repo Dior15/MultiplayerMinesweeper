@@ -33,11 +33,11 @@ public class Client {
     private final PrintWriter output;
     private final BufferedReader serverInput;
     
-    public Client(ArrayList<Integer[]> mineList, Socket socket, boolean canMove, int dimension) throws IOException {  
+    public Client(ArrayList<Integer[]> mineList, Socket socket, boolean canMove, int dimension, int turnLength) throws IOException {  
         // set up server connection
         this.output = new PrintWriter(socket.getOutputStream(), true);
         this.serverInput = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-        this.boardManager = new BoardManager(resizedFlag, resizedMine, dimension);
+        this.boardManager = new BoardManager(resizedFlag, resizedMine, dimension, turnLength);
         this.boardManager.setMines(mineList);
         this.boardPanel = boardManager.getBoardPanel();
 
@@ -60,7 +60,7 @@ public class Client {
         livesLabel = new JLabel("Lives: " + lives);
         livesLabel.setHorizontalAlignment(SwingConstants.LEFT);
         panel.add(livesLabel);
-        turnTimerLabel = new JLabel("Timer: ");
+        turnTimerLabel = new JLabel("Timer: Disabled");
         turnTimerLabel.setHorizontalAlignment(SwingConstants.LEFT);
         panel.add(turnTimerLabel);
 
@@ -162,12 +162,14 @@ public class Client {
 
     private class RefreshTurnTimer implements Runnable {    // Refreshes the turn time remaining on the UI every 0.2 seconds
       public void run() {
-        while (!Client.this.boardManager.isGameOver()) {
-          turnTimerLabel.setText("Time: " + Client.this.boardManager.turnTimeRemaining);
-          try {
-            Thread.sleep(200);
-          } catch (InterruptedException e) {
-            e.printStackTrace();
+        if (boardManager.turnDuration != 0) {   // If timed turns are disabled, ends this thread
+          while (!Client.this.boardManager.isGameOver()) {
+            turnTimerLabel.setText("Time: " + Client.this.boardManager.turnTimeRemaining);
+            try {
+              Thread.sleep(200);
+            } catch (InterruptedException e) {
+              e.printStackTrace();
+            }
           }
         }
       }

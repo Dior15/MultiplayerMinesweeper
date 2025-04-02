@@ -36,14 +36,16 @@ public class Server {
         private String difficulty;
         private boolean publicGame;
         private ArrayList<ServerClient> players = new ArrayList<>();
+        int turnLength;
 
-        public Game(String name, int dimension, ArrayList<Integer[]> mineList, String difficulty, boolean publicGame, String gameID) {
+        public Game(String name, int dimension, ArrayList<Integer[]> mineList, String difficulty, boolean publicGame, String gameID, int turnLength) {
             this.gameID = gameID;
             this.name = name;
             this.dimension = dimension;
             this.mineList = mineList;
             this.difficulty = difficulty;
             this.publicGame = publicGame;
+            this.turnLength = turnLength;
         }
 
         // checks for if max clients are in game
@@ -82,6 +84,9 @@ public class Server {
                             } else {
                                 out.writeBoolean(false);
                             }
+                            out.flush();
+
+                            out.writeInt(turnLength);
                             out.flush();
                             
                         } catch (IOException e) {
@@ -218,9 +223,9 @@ public class Server {
     }
 
     // create new game 
-    public static void createGame(String name, int dimension, String difficulty, boolean publicGame, int id, String gameID) {
+    public static void createGame(String name, int dimension, String difficulty, boolean publicGame, int id, String gameID, int turnLength) {
         ArrayList<Integer[]> mineList = generateMines(difficulty, dimension);
-        Game game = new Game(name, dimension, mineList, difficulty, publicGame, gameID);
+        Game game = new Game(name, dimension, mineList, difficulty, publicGame, gameID, turnLength);
         games.add(game);
 
         game.players.add(clients.get(id)); // add client to game
