@@ -42,8 +42,9 @@ public class ClientHandler extends Thread {
                     int dimension = Integer.parseInt(command.split(" ")[2]);
                     String difficulty = command.split(" ")[3];
                     String gameID = command.split(" ")[4];
+                    int turnLength = Integer.parseInt(command.split(" ")[5]);
                     boolean publicGame = true; // not implemented yet
-                    Server.createGame(name, dimension, difficulty, publicGame, id, gameID);
+                    Server.createGame(name, dimension, difficulty, publicGame, id, gameID, turnLength);
                 }
 
                 // used for inital click

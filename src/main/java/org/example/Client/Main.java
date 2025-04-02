@@ -36,6 +36,12 @@ public class Main {
         gameDimension.setOpaque(false);
         gameDimension.setBorder(BorderFactory.createTitledBorder("Game Dimension (eg. 10)"));
 
+        JTextArea gameTurnLength = new JTextArea();
+        gameTurnLength.setMaximumSize(new Dimension(300, 40));
+        gameTurnLength.setAlignmentX(Component.CENTER_ALIGNMENT);
+        gameTurnLength.setOpaque(false);
+        gameTurnLength.setBorder(BorderFactory.createTitledBorder("Turn Length (0 for no time limit)"));
+
         JComboBox<String> gameDifficulty = new JComboBox<>();
         gameDifficulty.addItem("Easy");
         gameDifficulty.addItem("Medium");
@@ -56,6 +62,8 @@ public class Main {
         createGamePanel.add(Box.createRigidArea(new Dimension(0, 10)));
         createGamePanel.add(gameDimension);
         createGamePanel.add(Box.createRigidArea(new Dimension(0, 10)));
+        createGamePanel.add(gameTurnLength);
+        createGamePanel.add(Box.createRigidArea(new Dimension(0, 10)));
         createGamePanel.add(gameDifficulty);
         createGamePanel.add(Box.createRigidArea(new Dimension(0, 10)));
         createGamePanel.add(createGameButton);
@@ -63,19 +71,21 @@ public class Main {
         createGameButton.addActionListener(e -> {
             String gameName = gameNameField.getText();
             String dimension = gameDimension.getText();
+            String turnLength = gameTurnLength.getText();
             String difficulty = (String) gameDifficulty.getSelectedItem();
             String gameID = UUID.randomUUID().toString().replace("-", "").substring(0, 6);
 
             // error handling
-            if (gameName.isEmpty() || dimension.isEmpty()) {
+            if (gameName.isEmpty() || dimension.isEmpty() || turnLength.isEmpty()) {
                 JOptionPane.showMessageDialog(createGamePanel, "Please fill out all fields", "Error", JOptionPane.ERROR_MESSAGE);
             } else if (!dimension.matches("[0-9]+")) {
                 JOptionPane.showMessageDialog(createGamePanel, "Please enter a valid dimension (Integer)", "Error", JOptionPane.ERROR_MESSAGE);
             } else if (Integer.parseInt(dimension) < 10 || Integer.parseInt(dimension) > 20) {
                 JOptionPane.showMessageDialog(createGamePanel, "Please enter a dimension greater than 10 and less than 20", "Error", JOptionPane.ERROR_MESSAGE);
-            }
-            else {
-                output.println("CREATE " + gameName + " " + dimension + " " + difficulty + " " + gameID);
+            } else if (!turnLength.matches("0|[1-9][0-9]*")) {   // Checking if the value is an integer 0 or greater
+                JOptionPane.showMessageDialog(createGamePanel, "Please enter a valid turn length (Any positive whole number)", "Error", JOptionPane.ERROR_MESSAGE);
+            } else {
+                output.println("CREATE " + gameName + " " + dimension + " " + difficulty + " " + gameID + " " + turnLength);
 
                 // clear all frame components
                 JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(createGamePanel);
@@ -283,11 +293,12 @@ public class Main {
             // check if client has first move
             int dimension = input.readInt();
             boolean canMove = input.readBoolean();
+            int turnLength = input.readInt();
 
             System.out.println("Client can move: " + canMove);
 
             // start client
-            new Client(mineList, socket, canMove, dimension);
+            new Client(mineList, socket, canMove, dimension, turnLength);
         } catch (Exception e) {
             e.printStackTrace();
         }
