@@ -120,7 +120,7 @@ public class BoardManager implements Serializable {
         }
 
         this.gameOver = true;
-        JOptionPane.showMessageDialog(boardPanel, "You Lost!!\nGame Duration: " + this.getGameDuration(), "Game Results!!", JOptionPane.INFORMATION_MESSAGE);   // Results screen for the loser
+        JOptionPane.showMessageDialog(boardPanel, "You Lost!!\nGame Duration: " + this.getGameDuration() + " seconds", "Game Results!!", JOptionPane.INFORMATION_MESSAGE);   // Results screen for the loser
     }
 
     // check for mines around the selected tile
