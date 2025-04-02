@@ -65,9 +65,10 @@ public class BoardManager implements Serializable {
     private ImageIcon resizedMine;
     private ImageIcon resizedFlag;
 
-    public final int turnDuration;   // Duration of a turn, value for the timer to count down from; CHANGE THIS VALUE WHEN SETTING WITH USER INPUT
-    public int turnTimeRemaining;    // Current value of the turn timer's count down
+    private final int turnDuration;   // Duration of a turn, value for the timer to count down from; CHANGE THIS VALUE WHEN SETTING WITH USER INPUT
+    private int turnTimeRemaining;    // Current value of the turn timer's count down
     private TimerTick timerTick;    // Runnable object thread that acts as the timer countdown
+    private int gameDuration = 0;   // Holds the time duration of the whole game
 
     JPanel boardPanel = new JPanel();
 
@@ -119,6 +120,7 @@ public class BoardManager implements Serializable {
         }
 
         this.gameOver = true;
+        JOptionPane.showMessageDialog(boardPanel, "You Lost!!\nGame Duration: " + this.getGameDuration(), "Game Results!!", JOptionPane.INFORMATION_MESSAGE);   // Results screen for the loser
     }
 
     // check for mines around the selected tile
@@ -233,12 +235,13 @@ public class BoardManager implements Serializable {
                   this.timerTick.reduceLives();     // Updating the lives variable within the turn timer thread when a mine is hit
                 }
 
+                output.println("MINE"); // mine was found, update the client's live count
+
                 if (lives == 0) {
                     output.println("GAMEOVER"); // client ran out of lives, broadcast to all clients
                     revealMines();
                 }
                 
-                output.println("MINE"); // mine was found, update the client's live count
             } else {
                 checkForMines(tile);
             }
@@ -283,7 +286,19 @@ public class BoardManager implements Serializable {
       return this.cols;
     }
 
-    public class TimerTick implements Runnable {
+    public int getTurnDuration() {
+      return this.turnDuration;
+    }
+
+    public int getTurnTimeRemaining() {
+      return this.turnTimeRemaining;
+    }
+
+    public int getGameDuration() {
+      return this.gameDuration;
+    }
+
+    public class TimerTick implements Runnable {                                        // Thread class for the game timer
       PrintWriter output;
       volatile int lives;
       TimerTick(PrintWriter output, int lives) {
@@ -291,13 +306,14 @@ public class BoardManager implements Serializable {
         this.lives = lives;
       }
 
-      public void reduceLives() {                                                     // For subtracting lives from outside of the object
+      public void reduceLives() {                                                       // For subtracting lives from outside of the object
         this.lives--;
       }
 
       public void run() {
-        if (BoardManager.this.turnDuration != 0) {    // If timed turns are disabled, this thread just ends
-          while (0 <= this.lives && !BoardManager.this.gameOver) {                       // This will run as long as this client has lives remaining and as long as the game is not over as declared by another client
+        while (0 < this.lives && !BoardManager.this.gameOver) {                         // This will run as long as this client has lives remaining and as long as the game is not over as declared by another client
+          BoardManager.this.gameDuration++;                                             // Incrementing the number of seconds the game has lasted
+          if (BoardManager.this.turnDuration != 0) {                                    // If timed turns are disabled, this thread just ends
             try {
               Thread.sleep(1000);                                                       // Causes this to run once every second
               output.println("TIMER " + BoardManager.this.turnTimeRemaining);
@@ -311,10 +327,10 @@ public class BoardManager implements Serializable {
               e.printStackTrace();
             }
           }                                                                             // Runs once the game over condition has been met
-          if (this.lives <= 0) {                                                        // Only runs this for the losing player, prevents from running on client that receives game over command from losing client
-            output.println("GAMEOVER");                                               // Sending the game over command
-            revealMines();                                                              // Revealing mines for the player that lost
-          }
+        }
+        if (this.lives <= 0) {                                                          // Only runs this for the losing player, prevents from running on client that receives game over command from losing client
+          output.println("GAMEOVER");                                                 // Sending the game over command
+          revealMines();                                                                // Revealing mines for the player that lost
         }
       }
     }
