@@ -32,6 +32,8 @@ public class Client {
 
     private final PrintWriter output;
     private final BufferedReader serverInput;
+
+    private boolean winnerSeenResults = false;    // Prevents the winner from seeing the score screen twice
     
     public Client(ArrayList<Integer[]> mineList, Socket socket, boolean canMove, int dimension, int turnLength) throws IOException {  
         // set up server connection
@@ -150,6 +152,10 @@ public class Client {
                         System.out.println("Player " + commandArgs[0] + " LOST");
                         boardManager.toggleGameOver();
                         // boardManager.revealMines();
+                        if (0 < this.lives && !winnerSeenResults) {    // This only appears for the player that won. Prevents the loser from seeing the winner dialogue. Loser dialogue is called in BoardManager.revealMines()
+                          JOptionPane.showMessageDialog(panel, "You Won!!\nGame Duration: " + Client.this.boardManager.getGameDuration(), "Game Results!!", JOptionPane.INFORMATION_MESSAGE);
+                          this.winnerSeenResults = true;
+                        }
                     }
 
                     System.out.println(commandArgs[0]);
@@ -162,9 +168,9 @@ public class Client {
 
     private class RefreshTurnTimer implements Runnable {    // Refreshes the turn time remaining on the UI every 0.2 seconds
       public void run() {
-        if (boardManager.turnDuration != 0) {   // If timed turns are disabled, ends this thread
+        if (boardManager.getTurnDuration() != 0) {   // If timed turns are disabled, ends this thread
           while (!Client.this.boardManager.isGameOver()) {
-            turnTimerLabel.setText("Time: " + Client.this.boardManager.turnTimeRemaining);
+            turnTimerLabel.setText("Time: " + Client.this.boardManager.getTurnTimeRemaining());
             try {
               Thread.sleep(200);
             } catch (InterruptedException e) {
