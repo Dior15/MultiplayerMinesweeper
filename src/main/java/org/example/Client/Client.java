@@ -1,11 +1,34 @@
 package org.example.Client;
 
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.FontFormatException;
+import java.awt.GraphicsEnvironment;
+import java.awt.GridLayout;
+import java.awt.Image;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.ArrayList;
-import java.awt.*;
-import javax.swing.*;
-import java.io.*;
-import java.awt.event.*;    
+
+import javax.swing.ImageIcon;
+import javax.swing.JDialog;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;    
 
 public class Client {
     public int tileSize = 0;
@@ -28,6 +51,7 @@ public class Client {
     JPanel boardPanel = new JPanel();
     private JLabel livesLabel;
     private JLabel turnTimerLabel;
+    Color playerColour;
     private JLabel whosFirst;
   
   
@@ -92,12 +116,13 @@ public class Client {
           
           livesLabel.setForeground(Color.RED);
           turnTimerLabel.setForeground(Color.RED);
+          playerColour = Color.RED;
           
         } else { // If this player waits for the other to make the first move
           
           livesLabel.setForeground(Color.BLUE);
           turnTimerLabel.setForeground(Color.BLUE);
-          
+          playerColour = Color.BLUE;
         }
         
         // Indicates which player goes first at bottom of screen
@@ -213,14 +238,18 @@ public class Client {
                         boardManager.toggleGameOver();
                         // boardManager.revealMines();
                         if (0 < this.lives && !winnerSeenResults) {    // This only appears for the player that won. Prevents the loser from seeing the winner dialogue. Loser dialogue is called in BoardManager.revealMines()
-                          JOptionPane.showMessageDialog(panel, "You Won!!\nGame Duration: " + commandArgs[0] + " seconds", "Game Results!!", JOptionPane.INFORMATION_MESSAGE);
+                          JLabel resultsLabel = new JLabel("<html>You Won!!<br><br>Opponent Has No Lives Remaining<br><br>Game Duration: " + commandArgs[0] + " seconds<br><br>Tiles Cleared: " + this.boardManager.getTilesClicked() + "</html>");
+                          this.boardManager.styleResults(resultsLabel);
+                          JOptionPane.showMessageDialog(panel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);
                           this.winnerSeenResults = true;
                         }
                     } else if (commandHeader.equals("PLAYERWON")) {
                       if (!boardManager.getGameOver()) {    // Prevents the winner from having this run, only the loser
                         boardManager.toggleGameOver();
                           if (!Client.this.boardManager.getWinner()) {    // Displays a loser message if the other player won, and this player is the loser
-                            JOptionPane.showMessageDialog(panel, "You Lost!!\nGame Duration: " + commandArgs[0] + " seconds", "Game Results!!", JOptionPane.INFORMATION_MESSAGE);
+                            JLabel resultsLabel = new JLabel("<html>You Lost!!<br><br>Opponent Cleared All Mines<br><br>Game Duration: " + commandArgs[0] + " seconds<br><br>Tiles Cleared: " + this.boardManager.getTilesClicked() + "</html>");
+                            this.boardManager.styleResults(resultsLabel);
+                            JOptionPane.showMessageDialog(panel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);
                             this.winnerSeenResults = true;
                           }
                       }
@@ -239,14 +268,21 @@ public class Client {
         try {
           
           whosFirst.setText("Get Ready..."); // prepare players to move
-          
-          int countDown = 3;
+
+          double countDown = 3.0;
           while (0 <= countDown) {    // Counting down three seconds after the initial break
-            turnTimerLabel.setText("Game Starting In: " + countDown); // update players on when game starts
-            Thread.sleep(1000);
-            countDown--;
+            if (turnTimerLabel.getForeground() != Client.this.playerColour) {   // Flashes between default colour and yellow when the game start count down is active
+              turnTimerLabel.setForeground(Client.this.playerColour);
+            }
+            else {
+              turnTimerLabel.setForeground(Color.YELLOW);
+            }
+            turnTimerLabel.setText("Game Starting In: " + (int)Math.ceil(countDown)); // update players on when game starts
+            Thread.sleep(200);
+            countDown -= 0.2;
           }
           
+          turnTimerLabel.setForeground(playerColour);          
           whosFirst.setText("RACE!"); // notifies the players that it's time to move
 
         } catch (InterruptedException e) {
