@@ -142,9 +142,9 @@ public class Client {
                                 Client.this.canMove = false;    // Stopping the leading player from clicking tiles until the countdown finishes
                                 new Thread(new RefreshTurnTimer()).start();   // Starting up the thread that refreshes the time (For leading player)
                                 
-                                whosFirst.setText("RACE!");
                             }
-
+                          
+                          
                         } else if (e.getButton() == MouseEvent.BUTTON3) {
                             boardManager.registerFlag(selectedTile);
                         }
@@ -241,12 +241,17 @@ public class Client {
     private class RefreshTurnTimer implements Runnable {    // Refreshes the turn time remaining on the UI every 0.2 seconds
       public void run() {
         try {
+          
+          whosFirst.setText("Get Ready..."); // prepare players to move
+          
           int countDown = 3;
           while (0 <= countDown) {    // Counting down three seconds after the initial break
-            turnTimerLabel.setText("Game Starting In: " + countDown);
+            turnTimerLabel.setText("Game Starting In: " + countDown); // update players on when game starts
             Thread.sleep(1000);
             countDown--;
           }
+          
+          whosFirst.setText("RACE!"); // notifies the players that it's time to move
 
         } catch (InterruptedException e) {
           e.printStackTrace();
