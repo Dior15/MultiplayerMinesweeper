@@ -121,6 +121,7 @@ public class BoardManager implements Serializable {
         }
 
         this.gameOver = true;
+        this.turnTimeRemaining = 0;
         JOptionPane.showMessageDialog(boardPanel, "You Lost!!\nGame Duration: " + this.getGameDuration() + " seconds", "Game Results!!", JOptionPane.INFORMATION_MESSAGE);   // Results screen for the loser
     }
 
@@ -219,8 +220,10 @@ public class BoardManager implements Serializable {
     public boolean registerClick(Tile tile, int lives, PrintWriter output) {
         boolean firstClick = false;
 
-        if (tilesClicked != 0 && tile.getIcon() == null && tile.getText().equals("")) {   // Prevents the timer from resetting if the user clicks a non-empty icon
-          this.turnTimeRemaining = BoardManager.this.turnDuration;   // Resetting the turn timer when the user clicks
+        synchronized (this) {
+            if (tilesClicked != 0 && tile.getIcon() == null && tile.getText().equals("")) {   // Prevents the timer from resetting if the user clicks a non-empty icon
+              this.turnTimeRemaining = BoardManager.this.turnDuration;   // Resetting the turn timer when the user clicks
+            }
         }
 
         if (tile.getIcon() == null) {
