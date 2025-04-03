@@ -66,42 +66,45 @@ public class Server {
                 System.out.println("Game is full. Please create a new game.");
             }
 
-            if (players.size() == maxClients) {
+            if (this.players.size() == maxClients) {
                 System.out.println("New game created: " + name + " with " + maxClients + " players. With ID: " + gameID);
                 generateMines(this.difficulty, this.dimension);
-
-                // give one of the maxClients the first move
-                Random random = new Random();
-                int firstMove = random.nextInt(maxClients);
-
-                System.out.println("Client " + players.get(firstMove).getId() + " gets the first move.");
                 
                 // send board to all clients
                 synchronized (clients) {
-                    for (ServerClient clientSocket : clients) {
-                        final Socket c = clientSocket.getClientSocket();
+                    // give one of the maxClients the first move
+                    Random random = new Random();
+                    int firstMove = random.nextInt(maxClients);
+
+                    System.out.println("Client " + players.get(firstMove).getId() + " gets the first move.");
+
+                    // send game information to all clients in game
+                    for (int i = 0; i < players.size(); i++) {
                         try {
+                            Socket c = players.get(i).getClientSocket();
                             ObjectOutputStream out = new ObjectOutputStream(c.getOutputStream());
+                            ServerClient clientSocket = players.get(i);
+                            
                             out.writeObject(mineList);
                             out.flush();
                             out.writeInt(dimension);
                             out.flush();
-                        
+                    
                             // send first move to client
-                            if (clientSocket.getId() == firstMove) {
+                            if (i == firstMove) {
                                 out.writeBoolean(true);
                             } else {
                                 out.writeBoolean(false);
                             }
-                            out.flush();
 
+                            out.flush();
                             out.writeInt(turnLength);
                             out.flush();
-                            
                         } catch (IOException e) {
                             e.printStackTrace();
                         }
                     }
+                    
                 }
             }
         }
@@ -202,21 +205,25 @@ public class Server {
         String sendToClientID = splitMessage[splitMessage.length - 1];
         int sendToId = Integer.parseInt(sendToClientID);
 
-        ServerClient clientSocket = clients.get(sendToId); // get the requested client
+        synchronized (clients) {
+            if (sendToId == -1) {
+                System.out.println("Client not found: " + sendToId);
+                return;
+            }
 
-        // check if client exists
-        if (clientSocket == null) {
-            System.out.println("Client not found: " + sendToId);
-            return;
-        }
-
-        // send the message to client
-        try {
-            PrintWriter out = new PrintWriter(clientSocket.getClientSocket().getOutputStream(), true);
-            out.println(message);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+            // iterate through all clients and send message to the specific client
+            for (ServerClient clientSocket : clients) {
+                if (clientSocket.getId() == sendToId) {
+                    try {
+                        PrintWriter out = new PrintWriter(clientSocket.getClientSocket().getOutputStream(), true);
+                        out.println(message);
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                    break;
+                }
+            }
+        }        
     }
 
     // join random game
@@ -278,24 +285,6 @@ public class Server {
         Game game = new Game(name, dimension, difficulty, publicGame, gameID, turnLength);
         games.add(game); // add game to game list
         game.addPlayer(id); // add client to game
-
-        // send game information to all clients in the game, when game is full
-        if (game.players.size() == maxClients) {            
-            for (ServerClient clientSocket : game.players) {
-                final Socket c = clientSocket.getClientSocket();
-
-                try {
-                    ObjectOutputStream out = new ObjectOutputStream(c.getOutputStream());
-                    out.writeObject(game.mineList);
-                    out.flush();
-
-                    out.writeInt(dimension);
-                    out.flush();
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
     }
 
     // leave game
@@ -340,7 +329,7 @@ public class Server {
                     clients.add(client);
                 }
 
-                System.out.println("Client connected from " + client.getClientSocket().getRemoteSocketAddress());
+                System.out.println("Client connected from " + client.getClientSocket().getRemoteSocketAddress() + " with ID: " + client.getId());
 
                 // start a new thread for each client
                 new ClientHandler(client.getClientSocket(), client.getId()).start();
