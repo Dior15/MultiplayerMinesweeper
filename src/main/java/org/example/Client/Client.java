@@ -51,6 +51,7 @@ public class Client {
     JPanel boardPanel = new JPanel();
     private JLabel livesLabel;
     private JLabel turnTimerLabel;
+    Color playerColour;
     private JLabel whosFirst;
   
   
@@ -115,12 +116,13 @@ public class Client {
           
           livesLabel.setForeground(Color.RED);
           turnTimerLabel.setForeground(Color.RED);
+          playerColour = Color.RED;
           
         } else { // If this player waits for the other to make the first move
           
           livesLabel.setForeground(Color.BLUE);
           turnTimerLabel.setForeground(Color.BLUE);
-          
+          playerColour = Color.BLUE;
         }
         
         // Indicates which player goes first at bottom of screen
@@ -267,12 +269,19 @@ public class Client {
           
           whosFirst.setText("Get Ready..."); // prepare players to move
           
-          double countDown = 3;
+          double countDown = 3.0;
           while (0 <= countDown) {    // Counting down three seconds after the initial break
-            turnTimerLabel.setText("Game Starting In: " + Math.cbrt(countDown)); // update players on when game starts
-            Thread.sleep(100);
-            countDown -= 0.1;
+            if (turnTimerLabel.getForeground() != Client.this.playerColour) {   // Flashes between default colour and yellow when the game start count down is active
+              turnTimerLabel.setForeground(Client.this.playerColour);
+            }
+            else {
+              turnTimerLabel.setForeground(Color.YELLOW);
+            }
+            turnTimerLabel.setText("Game Starting In: " + (int)Math.ceil(countDown)); // update players on when game starts
+            Thread.sleep(200);
+            countDown -= 0.2;
           }
+          turnTimerLabel.setForeground(playerColour);
           
           whosFirst.setText("RACE!"); // notifies the players that it's time to move
 
