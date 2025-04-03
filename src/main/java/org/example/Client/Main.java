@@ -332,6 +332,7 @@ public class Main {
 
             // start client
             new Client(mineList, socket, canMove, dimension, turnLength);
+            
         } catch (Exception e) {
             e.printStackTrace();
         }

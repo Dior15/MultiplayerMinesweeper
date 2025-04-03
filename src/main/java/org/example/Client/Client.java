@@ -4,6 +4,9 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.awt.*;
 import javax.swing.*;
+
+import org.example.Server.Server;
+
 import java.io.*;
 import java.awt.event.*;    
 
@@ -53,7 +56,7 @@ public class Client {
         this.cols = boardManager.getCols();
         this.boardWidth = 750;
         this.boardHeight = 750;
-        this.tileSize = boardWidth / cols; // size of each tile in pixels
+        this.tileSize = boardWidth / cols; // size of each tile in pixels      
 
         // set up main frame
         frame.setSize(boardWidth, boardHeight);
@@ -149,6 +152,19 @@ public class Client {
                 }
             );
         }
+
+        frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        frame.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                int confirm = JOptionPane.showOptionDialog(frame, "Are you sure you want to exit?", "Exit Confirmation",
+                        JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, null, null);
+                if (confirm == JOptionPane.YES_OPTION) {
+                    output.println("LEAVE"); // Notify server that client is leaving
+                    System.exit(0);
+                }
+            }
+        });
 
         frame.add(boardPanel);
         frame.setVisible(true);
