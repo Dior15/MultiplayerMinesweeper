@@ -29,8 +29,10 @@ public class Client {
     JPanel boardPanel = new JPanel();
     private JLabel livesLabel;
     private JLabel turnTimerLabel;
-
-    private final PrintWriter output;
+    private JLabel whosFirst;
+  
+  
+  private final PrintWriter output;
     private final BufferedReader serverInput;
 
     private boolean winnerSeenResults = false;    // Prevents the winner from seeing the score screen twice
@@ -76,15 +78,43 @@ public class Client {
             
             livesLabel.setFont(pixelFont); // Set for each tile
             turnTimerLabel.setFont(pixelFont);
-       } catch (IOException | FontFormatException e) {
+        } catch (IOException | FontFormatException e) {
             e.printStackTrace();
-       }
+        }
 
         frame.add(panel, BorderLayout.NORTH);
 
         // set up board
         boardPanel.setLayout(new GridLayout(rows, cols));
         this.canMove = canMove; // allows client to pick a starting spot
+      
+      // Makes it so that player with first move has red HUD elements, other player has blue (in accordance with classic P1-P2 colours)
+        if (this.canMove) { // If this player has the first move
+          
+          livesLabel.setForeground(Color.RED);
+          turnTimerLabel.setForeground(Color.RED);
+          
+        } else { // If this player waits for the other to make the first move
+          
+          livesLabel.setForeground(Color.BLUE);
+          turnTimerLabel.setForeground(Color.BLUE);
+          
+        }
+        
+        // Indicates which player goes first at bottom of screen
+        whosFirst = new JLabel();
+        String firstString = (this.canMove) ? "You move first" : "Waiting for other player to move first";
+        Color firstColour = (this.canMove) ? Color.RED : Color.BLUE;
+        whosFirst.setText(firstString);
+        try {
+          whosFirst.setFont(Font.createFont(Font.TRUETYPE_FONT, new File("src/main/resources/PressStart2P-Regular.ttf")).deriveFont(16f));
+        } catch (IOException | FontFormatException e) {e.printStackTrace();}
+        whosFirst.setForeground(firstColour);
+        
+        JPanel firstPanel = new JPanel();
+        firstPanel.add(whosFirst);
+        frame.add(firstPanel, BorderLayout.PAGE_END);
+        
 
         for (Component c : boardPanel.getComponents()) {
             c.addMouseListener(
@@ -105,8 +135,11 @@ public class Client {
                             if (isFirstClick) {
                                 // update all clients first move was made
                                 output.println("COORD " + selectedTile.getRow() + "_" + selectedTile.getCol() + "_LEFT");
+                              
                                 Client.this.canMove = false;    // Stopping the leading player from clicking tiles until the countdown finishes
                                 new Thread(new RefreshTurnTimer()).start();   // Starting up the thread that refreshes the time (For leading player)
+                                
+                                whosFirst.setText("RACE!");
                             }
 
                         } else if (e.getButton() == MouseEvent.BUTTON3) {

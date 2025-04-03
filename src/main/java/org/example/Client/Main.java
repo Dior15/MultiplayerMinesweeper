@@ -3,6 +3,8 @@ package org.example.Client;
 import javax.swing.*;
 
 import java.awt.*;
+import java.io.File;
+import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.PrintWriter;
 import java.net.Socket;
@@ -13,6 +15,25 @@ public class Main {
     private static PrintWriter output;
     private static ObjectInputStream input;
     private static Socket socket;
+    private static Font pixelFont;
+    
+    private static Font createFont(float size) {
+        
+        try { // Create pixelFont from ttf in resources directory
+            
+            pixelFont = Font.createFont(Font.TRUETYPE_FONT, new File("src/main/resources/PressStart2P-Regular.ttf")).deriveFont(size);
+            
+            return pixelFont;
+            
+        } catch (IOException | FontFormatException e) { // ttf not found
+            
+            e.printStackTrace();
+        
+        }
+        
+        return new Font("Arial", Font.PLAIN, (int)size); // if ttf not found, return Arial font
+        
+    }
 
     private static JPanel createGame() {
         JPanel createGamePanel = new JPanel();
@@ -21,7 +42,9 @@ public class Main {
         createGamePanel.setMaximumSize(new Dimension(400, 300));
 
         JLabel createGameLabel = new JLabel("Create New Game");
-        createGameLabel.setFont(new Font("Arial", Font.PLAIN, 25));
+//        createGameLabel.setFont(new Font("Arial", Font.PLAIN, 25));
+        createGameLabel.setFont(createFont(25f));
+        createGameLabel.setForeground(new Color(0, 128, 0));
         createGameLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JTextField gameNameField = new JTextField();
@@ -34,7 +57,7 @@ public class Main {
         gameDimension.setMaximumSize(new Dimension(300, 40));
         gameDimension.setAlignmentX(Component.CENTER_ALIGNMENT);
         gameDimension.setOpaque(false);
-        gameDimension.setBorder(BorderFactory.createTitledBorder("Game Dimension (eg. 10)"));
+        gameDimension.setBorder(BorderFactory.createTitledBorder("Game Dimension (from 10-20)"));
 
         JTextArea gameTurnLength = new JTextArea();
         gameTurnLength.setMaximumSize(new Dimension(300, 40));
@@ -47,7 +70,9 @@ public class Main {
         gameDifficulty.addItem("Medium");
         gameDifficulty.addItem("Hard");
         gameDifficulty.setMaximumSize(new Dimension(300, 60));
-        gameDifficulty.setFont(new Font("Arial", Font.PLAIN, 18));
+//        gameDifficulty.setFont(new Font("Arial", Font.PLAIN, 18));
+        gameDifficulty.setFont(createFont(18f));
+        gameDifficulty.setForeground(Color.RED);
         gameDifficulty.setAlignmentX(Component.CENTER_ALIGNMENT);
         gameDifficulty.setOpaque(false);
         gameDifficulty.setBorder(BorderFactory.createTitledBorder("Game Difficulty"));
@@ -99,7 +124,9 @@ public class Main {
                 loadingPanel.setMaximumSize(new Dimension(400, 300));
 
                 JLabel loadingLabel = new JLabel("Waiting for players...");
-                loadingLabel.setFont(new Font("Arial", Font.PLAIN, 25));
+//                loadingLabel.setFont(new Font("Arial", Font.PLAIN, 25));
+                loadingLabel.setFont(createFont(25f));
+                loadingLabel.setForeground(new Color(0, 0, 128));
                 loadingLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
                 loadingPanel.add(loadingLabel);
@@ -141,7 +168,9 @@ public class Main {
         joinRandomPanel.setMaximumSize(new Dimension(400, 300));
 
         JLabel joinRandomLabel = new JLabel("Join Random Game");
-        joinRandomLabel.setFont(new Font("Arial", Font.PLAIN, 25));
+//        joinRandomLabel.setFont(new Font("Arial", Font.PLAIN, 25));
+        joinRandomLabel.setFont(createFont(25f));
+        joinRandomLabel.setForeground(new Color(128, 0, 0));
         joinRandomLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JButton joinRandomButton = new JButton("Join Random Game");
@@ -167,7 +196,9 @@ public class Main {
         joinIDPanel.setMaximumSize(new Dimension(400, 300));
 
         JLabel joinIDLabel = new JLabel("Join Game by ID");
-        joinIDLabel.setFont(new Font("Arial", Font.PLAIN, 25));
+//        joinIDLabel.setFont(new Font("Arial", Font.PLAIN, 25));
+        joinIDLabel.setFont(createFont(25f));
+        joinIDLabel.setForeground(new Color(64, 224, 208));
         joinIDLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JTextField gameIDField = new JTextField();
@@ -217,7 +248,9 @@ public class Main {
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         
         JLabel title = new JLabel("MineSweeper Multiplayer");
-        title.setFont(new Font("Arial", Font.PLAIN, 40));
+//        title.setFont(new Font("Arial", Font.PLAIN, 40));
+        title.setFont(createFont(40f));
+        title.setForeground(Color.BLUE);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         panel.add(title);
@@ -228,7 +261,7 @@ public class Main {
 
     private static void createMenu() {
         JPanel panel = new JPanel();
-        JFrame frame = createMenu(panel);    
+        JFrame frame = createMenu(panel);
 
         JPanel createGamePanel = createGame();
         JPanel joinRandomPanel = joinRandom();
