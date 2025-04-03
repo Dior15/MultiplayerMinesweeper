@@ -57,7 +57,7 @@ public class Main {
         gameDimension.setMaximumSize(new Dimension(300, 40));
         gameDimension.setAlignmentX(Component.CENTER_ALIGNMENT);
         gameDimension.setOpaque(false);
-        gameDimension.setBorder(BorderFactory.createTitledBorder("Game Dimension (eg. 10)"));
+        gameDimension.setBorder(BorderFactory.createTitledBorder("Game Dimension (from 10-20)"));
 
         JTextArea gameTurnLength = new JTextArea();
         gameTurnLength.setMaximumSize(new Dimension(300, 40));
