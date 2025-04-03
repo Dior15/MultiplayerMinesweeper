@@ -28,7 +28,7 @@ public class BoardManager implements Serializable {
             this.setBackground(new Color(192, 192, 192)); // light gray
             this.setBorder(BorderFactory.createBevelBorder(0));
             this.setFocusPainted(false);
-            this.setMargin(new Insets(0, 0, 0, 0));
+            this.setMargin(new Insets(0, 0, 0, 0));        
             
             // Custom Font
             try {
@@ -86,7 +86,6 @@ public class BoardManager implements Serializable {
         this.turnTimeRemaining = this.turnDuration; 
         
         boardPanel.setLayout(new GridLayout(rows, cols));
-
         // Sets default metal look for game board
         try {
             UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName()); // This is Metal
@@ -122,9 +121,12 @@ public class BoardManager implements Serializable {
         }
 
         this.gameOver = true;
+
         JLabel resultsLabel = new JLabel("<html>You Lost!!<br><br>No Lives Remaining<br><br>Game Duration: " + this.getGameDuration() + " seconds<br><br>Tiles Cleared: " + this.tilesClicked + "</html>");
         this.styleResults(resultsLabel);
         JOptionPane.showMessageDialog(boardPanel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);   // Results screen for the loser
+      
+        this.turnTimeRemaining = 0;
     }
 
     // check for mines around the selected tile
@@ -224,8 +226,10 @@ public class BoardManager implements Serializable {
     public boolean registerClick(Tile tile, int lives, PrintWriter output) {
         boolean firstClick = false;
 
-        if (tilesClicked != 0 && tile.getIcon() == null && tile.getText().equals("")) {   // Prevents the timer from resetting if the user clicks a non-empty icon
-          this.turnTimeRemaining = BoardManager.this.turnDuration;   // Resetting the turn timer when the user clicks
+        synchronized (this) {
+            if (tilesClicked != 0 && tile.getIcon() == null && tile.getText().equals("")) {   // Prevents the timer from resetting if the user clicks a non-empty icon
+              this.turnTimeRemaining = BoardManager.this.turnDuration;   // Resetting the turn timer when the user clicks
+            }
         }
 
         if (tile.getIcon() == null) {

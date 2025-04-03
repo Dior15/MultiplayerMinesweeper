@@ -1,6 +1,7 @@
 package org.example.Client;
 
 import javax.swing.*;
+import javax.swing.border.TitledBorder;
 
 import java.awt.*;
 import java.io.File;
@@ -16,23 +17,35 @@ public class Main {
     private static ObjectInputStream input;
     private static Socket socket;
     private static Font pixelFont;
+    private static Image backgroundImg;
     
     private static Font createFont(float size) {
-        
         try { // Create pixelFont from ttf in resources directory
-            
             pixelFont = Font.createFont(Font.TRUETYPE_FONT, new File("src/main/resources/PressStart2P-Regular.ttf")).deriveFont(size);
-            
             return pixelFont;
-            
         } catch (IOException | FontFormatException e) { // ttf not found
-            
             e.printStackTrace();
-        
         }
-        
         return new Font("Arial", Font.PLAIN, (int)size); // if ttf not found, return Arial font
-        
+    }
+
+    static {
+        try {
+            backgroundImg = new ImageIcon("src/main/resources/Background.png").getImage();
+        } catch (Exception e) {
+            backgroundImg = null;
+        }
+    }
+
+    // Wrapper panel to draw background
+    static class BackgroundPanel extends JPanel {
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            if (backgroundImg != null) {
+                g.drawImage(backgroundImg, 0, 0, getWidth(), getHeight(), this);
+            }
+        }
     }
 
     private static JPanel createGame() {
@@ -40,46 +53,63 @@ public class Main {
         createGamePanel.setLayout(new BoxLayout(createGamePanel, BoxLayout.Y_AXIS));
         createGamePanel.setAlignmentX(Component.CENTER_ALIGNMENT);
         createGamePanel.setMaximumSize(new Dimension(400, 300));
+        createGamePanel.add(Box.createRigidArea(new Dimension(50, 50)));
 
         JLabel createGameLabel = new JLabel("Create New Game");
-//        createGameLabel.setFont(new Font("Arial", Font.PLAIN, 25));
         createGameLabel.setFont(createFont(25f));
-        createGameLabel.setForeground(new Color(0, 128, 0));
+        createGameLabel.setForeground(new Color(100, 255, 100));
         createGameLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JTextField gameNameField = new JTextField();
-        gameNameField.setMaximumSize(new Dimension(300, 40));
+        gameNameField.setFont(createFont(12f));
+        gameNameField.setForeground(Color.WHITE);
+        gameNameField.setMaximumSize(new Dimension(400, 60));
         gameNameField.setAlignmentX(Component.CENTER_ALIGNMENT);
         gameNameField.setOpaque(false);
-        gameNameField.setBorder(BorderFactory.createTitledBorder("Game Name"));
+        TitledBorder gameNameBorder = BorderFactory.createTitledBorder("Game Name");
+        gameNameBorder.setTitleFont(createFont(13f));
+        gameNameBorder.setTitleColor(Color.WHITE);
+        gameNameField.setBorder(gameNameBorder);
 
-        JTextArea gameDimension = new JTextArea();
-        gameDimension.setMaximumSize(new Dimension(300, 40));
+        JTextField gameDimension = new JTextField();
+        gameDimension.setFont(createFont(12f));
+        gameDimension.setForeground(Color.WHITE);
+        gameDimension.setMaximumSize(new Dimension(400, 60));
         gameDimension.setAlignmentX(Component.CENTER_ALIGNMENT);
         gameDimension.setOpaque(false);
-        gameDimension.setBorder(BorderFactory.createTitledBorder("Game Dimension (from 10-20)"));
+        TitledBorder gameDimBorder = BorderFactory.createTitledBorder("Game Dimension (from 10-20)");
+        gameDimBorder.setTitleFont(createFont(13f));
+        gameDimBorder.setTitleColor(Color.WHITE);
+        gameDimension.setBorder(gameDimBorder);
 
-        JTextArea gameTurnLength = new JTextArea();
-        gameTurnLength.setMaximumSize(new Dimension(300, 40));
+        JTextField gameTurnLength = new JTextField();
+        gameTurnLength.setFont(createFont(12f));
+        gameTurnLength.setForeground(Color.WHITE);
+        gameTurnLength.setMaximumSize(new Dimension(400, 60));
         gameTurnLength.setAlignmentX(Component.CENTER_ALIGNMENT);
         gameTurnLength.setOpaque(false);
-        gameTurnLength.setBorder(BorderFactory.createTitledBorder("Turn Length (0 for no time limit)"));
+        TitledBorder gameTurnBorder = BorderFactory.createTitledBorder("Turn Length (0 for Unlimited)");
+        gameTurnBorder.setTitleFont(createFont(13f));
+        gameTurnBorder.setTitleColor(Color.WHITE);
+        gameTurnLength.setBorder(gameTurnBorder);
 
         JComboBox<String> gameDifficulty = new JComboBox<>();
         gameDifficulty.addItem("Easy");
         gameDifficulty.addItem("Medium");
         gameDifficulty.addItem("Hard");
-        gameDifficulty.setMaximumSize(new Dimension(300, 60));
-//        gameDifficulty.setFont(new Font("Arial", Font.PLAIN, 18));
-        gameDifficulty.setFont(createFont(18f));
-        gameDifficulty.setForeground(Color.RED);
+        gameDifficulty.setMaximumSize(new Dimension(400, 60));
+        gameDifficulty.setFont(createFont(16f));
+        gameDifficulty.setForeground(Color.BLACK);
         gameDifficulty.setAlignmentX(Component.CENTER_ALIGNMENT);
         gameDifficulty.setOpaque(false);
-        gameDifficulty.setBorder(BorderFactory.createTitledBorder("Game Difficulty"));
+        TitledBorder gameDiffBorder = BorderFactory.createTitledBorder("Game Difficulty");
+        gameDiffBorder.setTitleFont(createFont(10f));
+        gameDifficulty.setBorder(gameDiffBorder);
 
         JButton createGameButton = new JButton("Create Game");
+        createGameButton.setFont(createFont(14f));
         createGameButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-        createGameButton.setMaximumSize(new Dimension(300, 30));
+        createGameButton.setMaximumSize(new Dimension(400, 100));
 
         createGamePanel.add(createGameLabel);
         createGamePanel.add(Box.createRigidArea(new Dimension(0, 10)));
@@ -118,33 +148,57 @@ public class Main {
                 frame.repaint();
 
                 // centered loading screen
-                JPanel loadingPanel = new JPanel();
+                JPanel loadingPanel = new BackgroundPanel();
                 loadingPanel.setLayout(new BoxLayout(loadingPanel, BoxLayout.Y_AXIS));
                 loadingPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
-                loadingPanel.setMaximumSize(new Dimension(400, 300));
+                loadingPanel.setAlignmentY(Component.CENTER_ALIGNMENT);
 
+                JPanel contentPanel = new JPanel();
+                contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
+                contentPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
+                contentPanel.setMaximumSize(new Dimension(800, 600));
+                contentPanel.setBackground(new Color(75,75,75,220));
+                
                 JLabel loadingLabel = new JLabel("Waiting for players...");
-//                loadingLabel.setFont(new Font("Arial", Font.PLAIN, 25));
                 loadingLabel.setFont(createFont(25f));
                 loadingLabel.setForeground(new Color(0, 0, 128));
                 loadingLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-                loadingPanel.add(loadingLabel);
-                loadingPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+                contentPanel.add(Box.createRigidArea(new Dimension(0 ,100)));
+                contentPanel.add(loadingLabel);
+                contentPanel.add(Box.createRigidArea(new Dimension(0, 75)));
+                
+                // Labels summarizing game info during the waiting room
+                JLabel IDLabel = new JLabel("Game ID: " + gameID);
+                IDLabel.setFont(pixelFont);
+                IDLabel.setForeground(Color.BLUE);
+                IDLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-                loadingPanel.add(new JLabel("Game ID: " + gameID));
-                loadingPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+                JLabel nameLabel = new JLabel("Game Name: " + gameName);
+                nameLabel.setFont(pixelFont);
+                nameLabel.setForeground(Color.RED);
+                nameLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-                loadingPanel.add(new JLabel("Game Name: " + gameName));
-                loadingPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+                JLabel difficultyLabel = new JLabel("Game Difficulty: " + difficulty);
+                difficultyLabel.setFont(pixelFont);
+                difficultyLabel.setForeground(new Color(0, 128, 0));
+                difficultyLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+                
+                contentPanel.add(IDLabel);
+                contentPanel.add(Box.createRigidArea(new Dimension(0, 50)));
 
-                loadingPanel.add(new JLabel("Game Difficulty: " + difficulty));
-                loadingPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+                contentPanel.add(nameLabel);
+                contentPanel.add(Box.createRigidArea(new Dimension(0, 50)));
+
+                contentPanel.add(difficultyLabel);
+                contentPanel.add(Box.createRigidArea(new Dimension(0, 75)));
 
                 JButton cancelButton = new JButton("Cancel Game");
+                cancelButton.setFont(createFont(14f));
                 cancelButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-                cancelButton.setMaximumSize(new Dimension(300, 30));
-                loadingPanel.add(cancelButton);
+                cancelButton.setMaximumSize(new Dimension(400, 50));
+                contentPanel.add(cancelButton);
+                contentPanel.add(Box.createRigidArea(new Dimension(0, 100)));
 
                 cancelButton.addActionListener(e1 -> {
                     output.println("LEAVE");
@@ -152,11 +206,18 @@ public class Main {
                     frame.dispose();
                     createMenu();
                 });
+
+                loadingPanel.add(Box.createRigidArea(new Dimension(0, 100)));
+                loadingPanel.add(contentPanel);
+                loadingPanel.add(Box.createRigidArea(new Dimension(0, 100)));
                 
                 frame.add(loadingPanel, BorderLayout.CENTER);
                 frame.revalidate();
             }
         });
+
+        createGamePanel.add(Box.createRigidArea(new Dimension(50, 50)));
+        createGamePanel.setBackground(new Color(75,75,75, 220));
 
         return createGamePanel;
     }
@@ -166,16 +227,17 @@ public class Main {
         joinRandomPanel.setLayout(new BoxLayout(joinRandomPanel, BoxLayout.Y_AXIS));
         joinRandomPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
         joinRandomPanel.setMaximumSize(new Dimension(400, 300));
+        joinRandomPanel.setOpaque(false);
 
         JLabel joinRandomLabel = new JLabel("Join Random Game");
-//        joinRandomLabel.setFont(new Font("Arial", Font.PLAIN, 25));
         joinRandomLabel.setFont(createFont(25f));
-        joinRandomLabel.setForeground(new Color(128, 0, 0));
+        joinRandomLabel.setForeground(Color.YELLOW);
         joinRandomLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JButton joinRandomButton = new JButton("Join Random Game");
+        joinRandomButton.setFont(createFont(14f));
         joinRandomButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-        joinRandomButton.setMaximumSize(new Dimension(300, 30));
+        joinRandomButton.setMaximumSize(new Dimension(400, 50));
 
         joinRandomPanel.add(joinRandomLabel);
         joinRandomPanel.add(Box.createRigidArea(new Dimension(0, 10)));
@@ -186,6 +248,8 @@ public class Main {
             output.println("JOIN_RANDOM");
         });
 
+        joinRandomPanel.setBackground(new Color(75,75,75, 220));
+
         return joinRandomPanel;
     }
 
@@ -194,22 +258,28 @@ public class Main {
         joinIDPanel.setLayout(new BoxLayout(joinIDPanel, BoxLayout.Y_AXIS));
         joinIDPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
         joinIDPanel.setMaximumSize(new Dimension(400, 300));
+        joinIDPanel.setOpaque(false);
 
         JLabel joinIDLabel = new JLabel("Join Game by ID");
-//        joinIDLabel.setFont(new Font("Arial", Font.PLAIN, 25));
         joinIDLabel.setFont(createFont(25f));
-        joinIDLabel.setForeground(new Color(64, 224, 208));
+        joinIDLabel.setForeground(new Color(50,50,255));
         joinIDLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JTextField gameIDField = new JTextField();
-        gameIDField.setMaximumSize(new Dimension(300, 40));
+        gameIDField.setFont(createFont(14f));
+        gameIDField.setForeground(Color.WHITE);
+        gameIDField.setMaximumSize(new Dimension(400, 45));
         gameIDField.setAlignmentX(Component.CENTER_ALIGNMENT);
         gameIDField.setOpaque(false);
-        gameIDField.setBorder(BorderFactory.createTitledBorder("Game ID"));
+        TitledBorder border = BorderFactory.createTitledBorder("Game ID");
+        border.setTitleFont(pixelFont.deriveFont(13f));
+        border.setTitleColor(Color.WHITE);
+        gameIDField.setBorder(border);
 
         JButton joinIDButton = new JButton("Join Game");
+        joinIDButton.setFont(createFont(14f));
         joinIDButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-        joinIDButton.setMaximumSize(new Dimension(300, 30));
+        joinIDButton.setMaximumSize(new Dimension(400, 50));
 
         joinIDPanel.add(joinIDLabel);
         joinIDPanel.add(Box.createRigidArea(new Dimension(0, 10)));
@@ -228,13 +298,15 @@ public class Main {
             }
         });
 
+        joinIDPanel.setBackground(new Color(75,75,75, 220));
+        
         return joinIDPanel;
     }
 
     private static JFrame createMenu(JPanel panel) {
         JFrame frame = new JFrame("MineSweeper Multiplayer");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(800, 600);
+        frame.setSize(1100, 800);
         frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
         frame.setLayout(new BorderLayout());
 
@@ -246,35 +318,45 @@ public class Main {
         }
 
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        JPanel titlePanel = new JPanel();
+        titlePanel.setLayout(new BoxLayout(titlePanel, BoxLayout.Y_AXIS));
+        titlePanel.setBackground(new Color(75,75,75,220));
         
         JLabel title = new JLabel("MineSweeper Multiplayer");
-//        title.setFont(new Font("Arial", Font.PLAIN, 40));
         title.setFont(createFont(40f));
-        title.setForeground(Color.BLUE);
+        title.setForeground(new Color(255, 50, 50));
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        panel.add(title);
-        panel.add(Box.createRigidArea(new Dimension(0, 20)));
+        panel.add(Box.createRigidArea(new Dimension(0, 50)));
+        titlePanel.add(Box.createRigidArea(new Dimension(1000, 50)));
+        titlePanel.add(title);
+        titlePanel.add(Box.createRigidArea(new Dimension(1000, 50)));
+
+        panel.add(titlePanel);
 
         return frame;
     }
 
     private static void createMenu() {
-        JPanel panel = new JPanel();
+        JPanel panel = new BackgroundPanel();
         JFrame frame = createMenu(panel);
 
         JPanel createGamePanel = createGame();
         JPanel joinRandomPanel = joinRandom();
         JPanel joinIDPanel = joinID();
 
-        JPanel mainPanel = new JPanel(new GridBagLayout());
+        JPanel mainPanel = new BackgroundPanel();
+        mainPanel.setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
 
         JPanel rightPanel = new JPanel();
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
-        rightPanel.setPreferredSize(new Dimension(500, 400)); 
+        rightPanel.setPreferredSize(new Dimension(500, 400));
+        rightPanel.add(Box.createRigidArea(new Dimension(50, 50)));
         rightPanel.add(joinRandomPanel);
         rightPanel.add(joinIDPanel);
+        rightPanel.add(Box.createRigidArea(new Dimension(50, 50)));
+        rightPanel.setBackground(new Color(75,75,75, 220));
 
         createGamePanel.setPreferredSize(new Dimension(500, 400)); 
 
@@ -304,7 +386,7 @@ public class Main {
             int SERVER_PORT = 5000;
 
             // if server address and port are provided
-            if (args.length == 1) {
+            if (args.length == 2) {
                 SERVER_ADDRESS = args[0];
                 SERVER_PORT = Integer.parseInt(args[1]);
             }
@@ -332,6 +414,7 @@ public class Main {
 
             // start client
             new Client(mineList, socket, canMove, dimension, turnLength);
+            
         } catch (Exception e) {
             e.printStackTrace();
         }

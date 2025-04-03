@@ -268,7 +268,7 @@ public class Client {
         try {
           
           whosFirst.setText("Get Ready..."); // prepare players to move
-          
+
           double countDown = 3.0;
           while (0 <= countDown) {    // Counting down three seconds after the initial break
             if (turnTimerLabel.getForeground() != Client.this.playerColour) {   // Flashes between default colour and yellow when the game start count down is active
@@ -281,8 +281,8 @@ public class Client {
             Thread.sleep(200);
             countDown -= 0.2;
           }
-          turnTimerLabel.setForeground(playerColour);
           
+          turnTimerLabel.setForeground(playerColour);          
           whosFirst.setText("RACE!"); // notifies the players that it's time to move
 
         } catch (InterruptedException e) {
