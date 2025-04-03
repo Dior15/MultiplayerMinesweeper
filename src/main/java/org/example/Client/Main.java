@@ -311,7 +311,7 @@ public class Main {
             int SERVER_PORT = 5000;
 
             // if server address and port are provided
-            if (args.length == 1) {
+            if (args.length == 2) {
                 SERVER_ADDRESS = args[0];
                 SERVER_PORT = Integer.parseInt(args[1]);
             }
