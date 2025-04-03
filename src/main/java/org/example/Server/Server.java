@@ -276,7 +276,7 @@ public class Server {
             return;
         }
         
-        if (turnLength <= 0) {
+        if (turnLength < 0) {
             System.out.println("Turn length cannot be empty or negative.");
             return;
         }
