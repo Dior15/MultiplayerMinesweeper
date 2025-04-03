@@ -57,9 +57,14 @@ public class ClientHandler extends Thread {
                     Server.broadcastTo(commandHeader + " " + id);
                 }
 
-                // sends to clients game is over
+                // sends to clients game is over when a player has lost
                 if (commandHeader.equals("GAMEOVER")) {
                     Server.broadcast(commandHeader + " " + id);
+                }
+
+                // sends to clients game is over when a player has won
+                if (commandHeader.equals("PLAYERWON")) {
+                  Server.broadcast(commandHeader + " " + id); // ID isn't actually used here, just sent to prevent the split methods from crashing the client when this is broadcasted
                 }
 
                 // leave game

@@ -36,6 +36,9 @@ public class Client {
     private final BufferedReader serverInput;
 
     private boolean winnerSeenResults = false;    // Prevents the winner from seeing the score screen twice
+
+    JOptionPane startUpOptionPane = new JOptionPane();
+    private JDialog gameStartUpMessage;
     
     public Client(ArrayList<Integer[]> mineList, Socket socket, boolean canMove, int dimension, int turnLength) throws IOException {  
         // set up server connection
@@ -132,6 +135,10 @@ public class Client {
                             if (isFirstClick) {
                                 // update all clients first move was made
                                 output.println("COORD " + selectedTile.getRow() + "_" + selectedTile.getCol() + "_LEFT");
+                              
+                                Client.this.canMove = false;    // Stopping the leading player from clicking tiles until the countdown finishes
+                                new Thread(new RefreshTurnTimer()).start();   // Starting up the thread that refreshes the time (For leading player)
+                                
                                 whosFirst.setText("RACE!");
                             }
 
@@ -141,14 +148,24 @@ public class Client {
                     }
                 }
             );
-          new Thread(new RefreshTurnTimer()).start();   // Starting up the thread that refreshes the time remaining in the UI
         }
-
-        // Listen to server for updates
-        startListeningForUpdates();
 
         frame.add(boardPanel);
         frame.setVisible(true);
+        
+        // Listen to server for updates
+        startListeningForUpdates();
+        
+        startUpOptionPane.setMessageType(JOptionPane.PLAIN_MESSAGE);
+        if (!canMove) {   // For following client
+          startUpOptionPane.setMessage("Opponent is making the first move...\nPlease wait for them to make their decision...");
+          gameStartUpMessage = startUpOptionPane.createDialog(null, "Game Starting Soon!!");
+          gameStartUpMessage.setVisible(true);
+        } else {    // For leading client
+          startUpOptionPane.setMessage("You get to make the first move!!\nPlease don't keep your opponent waiting...");
+          gameStartUpMessage = startUpOptionPane.createDialog(null, "Game Starting Soon!!");
+          gameStartUpMessage.setVisible(true);
+        }
     }
 
     //listen to server communication of game state
@@ -167,7 +184,8 @@ public class Client {
 
                         if (clickType.equals("LEFT")) {
                             boardManager.registerClick(boardManager.getTile(row, col), Client.this.lives, output);
-                            Client.this.canMove = true; // enable client to move
+                            gameStartUpMessage.dispose();   // Auto closing the "please wait" dialogue box
+                            new Thread(new RefreshTurnTimer()).start();   // Starting up the thread that refreshes the time (For following player)
                             
                         } else if (clickType.equals("RIGHT")) {
                             boardManager.registerFlag(boardManager.getTile(row, col));
@@ -179,7 +197,6 @@ public class Client {
                             livesLabel.setText("Lives: " + Client.this.lives);
                         });
                     } else if (commandHeader.equals("GAMEOVER")) {
-                        // will update later for a proper game over (we also need GUI for this)
                         System.out.println("Player " + commandArgs[0] + " LOST");
                         boardManager.toggleGameOver();
                         // boardManager.revealMines();
@@ -187,18 +204,40 @@ public class Client {
                           JOptionPane.showMessageDialog(panel, "You Won!!\nGame Duration: " + Client.this.boardManager.getGameDuration(), "Game Results!!", JOptionPane.INFORMATION_MESSAGE);
                           this.winnerSeenResults = true;
                         }
+                    } else if (commandHeader.equals("PLAYERWON")) {
+                      if (!boardManager.getGameOver()) {    // Prevents the winner from having this run, only the loser
+                        boardManager.toggleGameOver();
+                          if (!Client.this.boardManager.getWinner()) {    // Displays a loser message if the other player won, and this player is the loser
+                            JOptionPane.showMessageDialog(panel, "You Lost!!\nGame Duration: " + Client.this.boardManager.getGameDuration(), "Game Results!!", JOptionPane.INFORMATION_MESSAGE);
+                            this.winnerSeenResults = true;
+                          }
+                      }
                     }
 
                     System.out.println(commandArgs[0]);
                 }
             } catch (IOException e) {
                 e.printStackTrace();
-            } 
+            }
         }).start();
     }
 
     private class RefreshTurnTimer implements Runnable {    // Refreshes the turn time remaining on the UI every 0.2 seconds
       public void run() {
+        try {
+          int countDown = 3;
+          while (0 <= countDown) {    // Counting down three seconds after the initial break
+            turnTimerLabel.setText("Game Starting In: " + countDown);
+            Thread.sleep(1000);
+            countDown--;
+          }
+
+        } catch (InterruptedException e) {
+          e.printStackTrace();
+        }
+
+        Client.this.canMove = true;
+
         if (boardManager.getTurnDuration() != 0) {   // If timed turns are disabled, ends this thread
           while (!Client.this.boardManager.isGameOver()) {
             turnTimerLabel.setText("Time: " + Client.this.boardManager.getTurnTimeRemaining());
@@ -208,6 +247,8 @@ public class Client {
               e.printStackTrace();
             }
           }
+        } else {
+          turnTimerLabel.setText("Time: Disabled");   // Resetting back to this task after the game start count down finishes when the turn timer is disabled
         }
       }
     }

@@ -70,6 +70,8 @@ public class BoardManager implements Serializable {
     private TimerTick timerTick;    // Runnable object thread that acts as the timer countdown
     private int gameDuration = 0;   // Holds the time duration of the whole game
 
+    private boolean winner = false;   // Flag for when somebody wins and end game code is run
+
     JPanel boardPanel = new JPanel();
 
     public BoardManager(ImageIcon resizedFlag, ImageIcon resizedMine, int dimension, int turnLength) {
@@ -81,7 +83,7 @@ public class BoardManager implements Serializable {
         this.board = new Tile[rows][cols];
 
         this.turnDuration = turnLength;
-        this.turnTimeRemaining = this.turnDuration;
+        this.turnTimeRemaining = this.turnDuration; 
         
         boardPanel.setLayout(new GridLayout(rows, cols));
 
@@ -124,7 +126,7 @@ public class BoardManager implements Serializable {
     }
 
     // check for mines around the selected tile
-    private void checkForMines(Tile tile) {
+    private void checkForMines(Tile tile, PrintWriter output) {
         int row = tile.rowNumber;
         int col = tile.colNumber;
         int mineCount = 0;
@@ -169,7 +171,7 @@ public class BoardManager implements Serializable {
                 for (int j = col - 1; j <= col + 1; j++) {
                     if (i >= 0 && i < rows && j >= 0 && j < cols) {
                         if (board[i][j].getText().equals("")) {
-                            checkForMines(board[i][j]);
+                            checkForMines(board[i][j], output);
                         }
                     }
                 }
@@ -180,6 +182,9 @@ public class BoardManager implements Serializable {
         if (tilesClicked == (rows * cols) - mineList.size()) {
             System.out.println("You win!");
             this.gameOver = true;
+            output.println("PLAYERWON");    // Letting the other client know that this one has won
+            winner = true;    // Stops this client from seeing the loser dialogue
+            JOptionPane.showMessageDialog(boardPanel, "You Won!!\nGame Duration: " + this.getGameDuration(), "Game Results!!", JOptionPane.INFORMATION_MESSAGE);
         }
     }
 
@@ -215,8 +220,7 @@ public class BoardManager implements Serializable {
     public boolean registerClick(Tile tile, int lives, PrintWriter output) {
         boolean firstClick = false;
 
-        if (tile.getIcon() == null && !(tile.getText().equals("0") || tile.getText().equals("1") || tile.getText().equals("2") || tile.getText().equals("3") || tile.getText().equals("4") || tile.getText().equals("5") || tile.getText().equals("6") || tile.getText().equals("7") || tile.getText().equals("8") || tile.getText().equals("9"))) {
-          // Sorry for this super long if condition...Prevents the timer from resetting if the user clicks a non-empty icon
+        if (tilesClicked != 0 && tile.getIcon() == null && tile.getText().equals("")) {   // Prevents the timer from resetting if the user clicks a non-empty icon
           this.turnTimeRemaining = BoardManager.this.turnDuration;   // Resetting the turn timer when the user clicks
         }
 
@@ -243,7 +247,7 @@ public class BoardManager implements Serializable {
                 }
                 
             } else {
-                checkForMines(tile);
+                checkForMines(tile, output);
             }
         }
         return firstClick;  
@@ -298,6 +302,14 @@ public class BoardManager implements Serializable {
       return this.gameDuration;
     }
 
+    public boolean getWinner() {
+      return winner;
+    }
+
+    public boolean getGameOver() {
+      return gameOver;
+    }
+
     public class TimerTick implements Runnable {                                        // Thread class for the game timer
       PrintWriter output;
       volatile int lives;
@@ -311,26 +323,28 @@ public class BoardManager implements Serializable {
       }
 
       public void run() {
-        while (0 < this.lives && !BoardManager.this.gameOver) {                         // This will run as long as this client has lives remaining and as long as the game is not over as declared by another client
-          BoardManager.this.gameDuration++;                                             // Incrementing the number of seconds the game has lasted
-          if (BoardManager.this.turnDuration != 0) {                                    // If timed turns are disabled, this thread just ends
-            try {
-              Thread.sleep(1000);                                                       // Causes this to run once every second
+        try {
+          Thread.sleep(3000);                                                      // Three second delay for the game start count down to finish
+          
+          while (0 < this.lives && !BoardManager.this.gameOver) {                         // This will run as long as this client has lives remaining and as long as the game is not over as declared by another client
+            BoardManager.this.gameDuration++;                                             // Incrementing the number of seconds the game has lasted
+            Thread.sleep(1000);                                                    // Causes this to run once every second
+            if (BoardManager.this.turnDuration != 0) {                                    // If timed turns are disabled, this thread just ends
               output.println("TIMER " + BoardManager.this.turnTimeRemaining);
-              BoardManager.this.turnTimeRemaining--;                                    // Decrementing the timer
-              if (BoardManager.this.turnTimeRemaining < 0) {                            // When the turn timer runs out
-                output.println("MINE");                                               // Deduct life when turn timer runs out
-                this.lives--;                                                           // Decrementing the local life tracker
-                BoardManager.this.turnTimeRemaining = BoardManager.this.turnDuration;   // Resetting the turn timer
+              BoardManager.this.turnTimeRemaining--;                                      // Decrementing the timer
+              if (BoardManager.this.turnTimeRemaining < 0) {                              // When the turn timer runs out
+                output.println("MINE");                                                 // Deduct life when turn timer runs out
+                this.lives--;                                                             // Decrementing the local life tracker
+                BoardManager.this.turnTimeRemaining = BoardManager.this.turnDuration;     // Resetting the turn timer
               }
-            } catch (InterruptedException e) {
-              e.printStackTrace();
-            }
-          }                                                                             // Runs once the game over condition has been met
-        }
-        if (this.lives <= 0) {                                                          // Only runs this for the losing player, prevents from running on client that receives game over command from losing client
-          output.println("GAMEOVER");                                                 // Sending the game over command
-          revealMines();                                                                // Revealing mines for the player that lost
+            }                                                                             // Runs once the game over condition has been met
+          }
+          if (this.lives <= 0) {                                                          // Only runs this for the losing player, prevents from running on client that receives game over command from losing client
+            output.println("GAMEOVER");                                                 // Sending the game over command
+            revealMines();                                                                // Revealing mines for the player that lost
+          }
+        } catch (InterruptedException e) {
+          e.printStackTrace();
         }
       }
     }
