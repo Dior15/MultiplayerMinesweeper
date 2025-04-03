@@ -264,7 +264,7 @@ public class Server {
 
                         // Notify all players in the game that it has ended
                         for (ServerClient clientSocket : game.players) {
-                            broadcastTo("GAMEOVER " + clientSocket.getId());
+                            broadcastTo("GAMEOVER " + clientSocket.getId() + " PLAYER-LEFT-GAME");
                         }
 
                         break;

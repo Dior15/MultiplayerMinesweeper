@@ -201,14 +201,14 @@ public class Client {
                         boardManager.toggleGameOver();
                         // boardManager.revealMines();
                         if (0 < this.lives && !winnerSeenResults) {    // This only appears for the player that won. Prevents the loser from seeing the winner dialogue. Loser dialogue is called in BoardManager.revealMines()
-                          JOptionPane.showMessageDialog(panel, "You Won!!\nGame Duration: " + Client.this.boardManager.getGameDuration(), "Game Results!!", JOptionPane.INFORMATION_MESSAGE);
+                          JOptionPane.showMessageDialog(panel, "You Won!!\nGame Duration: " + commandArgs[0] + " seconds", "Game Results!!", JOptionPane.INFORMATION_MESSAGE);
                           this.winnerSeenResults = true;
                         }
                     } else if (commandHeader.equals("PLAYERWON")) {
                       if (!boardManager.getGameOver()) {    // Prevents the winner from having this run, only the loser
                         boardManager.toggleGameOver();
                           if (!Client.this.boardManager.getWinner()) {    // Displays a loser message if the other player won, and this player is the loser
-                            JOptionPane.showMessageDialog(panel, "You Lost!!\nGame Duration: " + Client.this.boardManager.getGameDuration(), "Game Results!!", JOptionPane.INFORMATION_MESSAGE);
+                            JOptionPane.showMessageDialog(panel, "You Lost!!\nGame Duration: " + commandArgs[0] + " seconds", "Game Results!!", JOptionPane.INFORMATION_MESSAGE);
                             this.winnerSeenResults = true;
                           }
                       }

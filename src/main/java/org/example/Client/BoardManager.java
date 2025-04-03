@@ -182,7 +182,7 @@ public class BoardManager implements Serializable {
         if (tilesClicked == (rows * cols) - mineList.size()) {
             System.out.println("You win!");
             this.gameOver = true;
-            output.println("PLAYERWON");    // Letting the other client know that this one has won
+            output.println("PLAYERWON " + this.gameDuration);    // Letting the other client know that this one has won
             winner = true;    // Stops this client from seeing the loser dialogue
             JOptionPane.showMessageDialog(boardPanel, "You Won!!\nGame Duration: " + this.getGameDuration(), "Game Results!!", JOptionPane.INFORMATION_MESSAGE);
         }
@@ -242,7 +242,7 @@ public class BoardManager implements Serializable {
                 output.println("MINE"); // mine was found, update the client's live count
 
                 if (lives == 0) {
-                    output.println("GAMEOVER"); // client ran out of lives, broadcast to all clients
+                    output.println("GAMEOVER " + this.gameDuration); // client ran out of lives, broadcast to all clients
                     revealMines();
                 }
                 
@@ -340,7 +340,7 @@ public class BoardManager implements Serializable {
             }                                                                             // Runs once the game over condition has been met
           }
           if (this.lives <= 0) {                                                          // Only runs this for the losing player, prevents from running on client that receives game over command from losing client
-            output.println("GAMEOVER");                                                 // Sending the game over command
+            output.println("GAMEOVER " + BoardManager.this.gameDuration);                 // Sending the game over command
             revealMines();                                                                // Revealing mines for the player that lost
           }
         } catch (InterruptedException e) {
