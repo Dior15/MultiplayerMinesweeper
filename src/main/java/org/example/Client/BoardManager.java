@@ -122,7 +122,9 @@ public class BoardManager implements Serializable {
         }
 
         this.gameOver = true;
-        JOptionPane.showMessageDialog(boardPanel, "You Lost!!\nGame Duration: " + this.getGameDuration() + " seconds", "Game Results!!", JOptionPane.INFORMATION_MESSAGE);   // Results screen for the loser
+        JLabel resultsLabel = new JLabel("<html>You Lost!!<br><br>No Lives Remaining<br><br>Game Duration: " + this.getGameDuration() + " seconds<br><br>Tiles Cleared: " + this.tilesClicked + "</html>");
+        this.styleResults(resultsLabel);
+        JOptionPane.showMessageDialog(boardPanel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);   // Results screen for the loser
     }
 
     // check for mines around the selected tile
@@ -184,7 +186,9 @@ public class BoardManager implements Serializable {
             this.gameOver = true;
             output.println("PLAYERWON " + this.gameDuration);    // Letting the other client know that this one has won
             winner = true;    // Stops this client from seeing the loser dialogue
-            JOptionPane.showMessageDialog(boardPanel, "You Won!!\nGame Duration: " + this.getGameDuration(), "Game Results!!", JOptionPane.INFORMATION_MESSAGE);
+            JLabel resultsLabel = new JLabel("<html>You Won!!<br><br>Cleared All Mines<br><br>Game Duration: " + this.getGameDuration() + " seconds<br><br>Tiles Cleared: " + this.tilesClicked + "</html>");
+            this.styleResults(resultsLabel);
+            JOptionPane.showMessageDialog(boardPanel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);
         }
     }
 
@@ -310,6 +314,10 @@ public class BoardManager implements Serializable {
       return gameOver;
     }
 
+    public int getTilesClicked() {
+      return this.tilesClicked;
+    }
+
     public class TimerTick implements Runnable {                                        // Thread class for the game timer
       PrintWriter output;
       volatile int lives;
@@ -348,4 +356,15 @@ public class BoardManager implements Serializable {
         }
       }
     }
+
+    public void styleResults(JLabel resultsLabel) {    // Setting the styling on game results screens
+      try {
+        resultsLabel.setFont(Font.createFont(Font.TRUETYPE_FONT, new File("src/main/resources/PressStart2P-Regular.ttf")).deriveFont(16f));
+      } catch (FontFormatException e) {
+        e.printStackTrace();
+      } catch (IOException e) {
+        e.printStackTrace();
+      }
+    }
+
 }
