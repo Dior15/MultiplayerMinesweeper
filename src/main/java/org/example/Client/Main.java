@@ -122,24 +122,36 @@ public class Main {
                 loadingPanel.setLayout(new BoxLayout(loadingPanel, BoxLayout.Y_AXIS));
                 loadingPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
                 loadingPanel.setMaximumSize(new Dimension(400, 300));
-
+                
                 JLabel loadingLabel = new JLabel("Waiting for players...");
 //                loadingLabel.setFont(new Font("Arial", Font.PLAIN, 25));
                 loadingLabel.setFont(createFont(25f));
                 loadingLabel.setForeground(new Color(0, 0, 128));
                 loadingLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+                loadingPanel.add(Box.createRigidArea(new Dimension(0 ,100)));
                 loadingPanel.add(loadingLabel);
-                loadingPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+                loadingPanel.add(Box.createRigidArea(new Dimension(0, 100)));
+                
+                // Labels summarizing game info during the waiting room
+                JLabel IDLabel = new JLabel("Game ID: " + gameID);
+                IDLabel.setFont(pixelFont);
+                IDLabel.setForeground(Color.BLUE);
+                JLabel nameLabel = new JLabel("Game Name: " + gameName);
+                nameLabel.setFont(pixelFont);
+                nameLabel.setForeground(Color.RED);
+                JLabel difficultyLabel = new JLabel("Game Difficulty: " + difficulty);
+                difficultyLabel.setFont(pixelFont);
+                difficultyLabel.setForeground(new Color(0, 128, 0));
+                
+                loadingPanel.add(IDLabel);
+                loadingPanel.add(Box.createRigidArea(new Dimension(0, 100)));
 
-                loadingPanel.add(new JLabel("Game ID: " + gameID));
-                loadingPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+                loadingPanel.add(nameLabel);
+                loadingPanel.add(Box.createRigidArea(new Dimension(0, 100)));
 
-                loadingPanel.add(new JLabel("Game Name: " + gameName));
-                loadingPanel.add(Box.createRigidArea(new Dimension(0, 10)));
-
-                loadingPanel.add(new JLabel("Game Difficulty: " + difficulty));
-                loadingPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+                loadingPanel.add(difficultyLabel);
+                loadingPanel.add(Box.createRigidArea(new Dimension(0, 100)));
 
                 JButton cancelButton = new JButton("Cancel Game");
                 cancelButton.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -253,8 +265,9 @@ public class Main {
         title.setForeground(Color.BLUE);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+        panel.add(Box.createRigidArea(new Dimension(0, 100)));
         panel.add(title);
-        panel.add(Box.createRigidArea(new Dimension(0, 20)));
+        panel.add(Box.createRigidArea(new Dimension(0, 10)));
 
         return frame;
     }
