@@ -42,7 +42,6 @@ public class Main {
         createGamePanel.setMaximumSize(new Dimension(400, 300));
 
         JLabel createGameLabel = new JLabel("Create New Game");
-//        createGameLabel.setFont(new Font("Arial", Font.PLAIN, 25));
         createGameLabel.setFont(createFont(25f));
         createGameLabel.setForeground(new Color(0, 128, 0));
         createGameLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -70,7 +69,6 @@ public class Main {
         gameDifficulty.addItem("Medium");
         gameDifficulty.addItem("Hard");
         gameDifficulty.setMaximumSize(new Dimension(300, 60));
-//        gameDifficulty.setFont(new Font("Arial", Font.PLAIN, 18));
         gameDifficulty.setFont(createFont(18f));
         gameDifficulty.setForeground(Color.RED);
         gameDifficulty.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -124,7 +122,6 @@ public class Main {
                 loadingPanel.setMaximumSize(new Dimension(400, 300));
                 
                 JLabel loadingLabel = new JLabel("Waiting for players...");
-//                loadingLabel.setFont(new Font("Arial", Font.PLAIN, 25));
                 loadingLabel.setFont(createFont(25f));
                 loadingLabel.setForeground(new Color(0, 0, 128));
                 loadingLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -180,7 +177,6 @@ public class Main {
         joinRandomPanel.setMaximumSize(new Dimension(400, 300));
 
         JLabel joinRandomLabel = new JLabel("Join Random Game");
-//        joinRandomLabel.setFont(new Font("Arial", Font.PLAIN, 25));
         joinRandomLabel.setFont(createFont(25f));
         joinRandomLabel.setForeground(new Color(128, 0, 0));
         joinRandomLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -208,7 +204,6 @@ public class Main {
         joinIDPanel.setMaximumSize(new Dimension(400, 300));
 
         JLabel joinIDLabel = new JLabel("Join Game by ID");
-//        joinIDLabel.setFont(new Font("Arial", Font.PLAIN, 25));
         joinIDLabel.setFont(createFont(25f));
         joinIDLabel.setForeground(new Color(64, 224, 208));
         joinIDLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -260,7 +255,6 @@ public class Main {
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         
         JLabel title = new JLabel("MineSweeper Multiplayer");
-//        title.setFont(new Font("Arial", Font.PLAIN, 40));
         title.setFont(createFont(40f));
         title.setForeground(Color.BLUE);
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
