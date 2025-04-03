@@ -197,6 +197,8 @@ public class Server {
     // join random game
     public static void joinRandomGame(int id) {
         synchronized (clients) {
+            System.out.println("Games: " + games);
+
             for (Game game : games) {
                 if (game.players.size() < maxClients) {
                     game.addPlayer(id);

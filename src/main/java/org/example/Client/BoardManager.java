@@ -28,7 +28,7 @@ public class BoardManager implements Serializable {
             this.setBackground(new Color(192, 192, 192)); // light gray
             this.setBorder(BorderFactory.createBevelBorder(0));
             this.setFocusPainted(false);
-            this.setMargin(new Insets(0, 0, 0, 0));
+            this.setMargin(new Insets(0, 0, 0, 0));        
             
             // Custom Font
             try {
@@ -86,7 +86,6 @@ public class BoardManager implements Serializable {
         this.turnTimeRemaining = this.turnDuration; 
         
         boardPanel.setLayout(new GridLayout(rows, cols));
-
         // Sets default metal look for game board
         try {
             UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName()); // This is Metal
