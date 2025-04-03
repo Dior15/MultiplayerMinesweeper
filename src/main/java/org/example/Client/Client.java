@@ -4,14 +4,10 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.awt.*;
 import javax.swing.*;
-
-import org.example.Server.Server;
-
 import java.io.*;
 import java.awt.event.*;    
 
 public class Client {
-    // probably removed later
     public int tileSize = 0;
     private final int rows;
     private final int cols;

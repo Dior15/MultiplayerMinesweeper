@@ -47,17 +47,17 @@ public class ClientHandler extends Thread {
                     Server.createGame(name, dimension, difficulty, publicGame, id, gameID, turnLength);
                 }
 
-                // used for inital click
+                // Used for initial client click, sends the coordinates of first click to the other clients in game
                 if (commandHeader.equals("COORD")) {
                     Server.broadcast(command + " " + id);
                 }
 
-                // update client's live count
+                // Update clients life count
                 if (commandHeader.equals("MINE")) {
                     Server.broadcastTo(commandHeader + " " + id);
                 }
 
-                // sends to clients game is over when a player has lost
+                // Sends to clients game is over when a player has lost
                 if (commandHeader.equals("GAMEOVER")) {
                     Server.broadcast(commandHeader + " " + id);
                 }
