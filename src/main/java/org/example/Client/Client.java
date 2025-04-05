@@ -1,41 +1,18 @@
 package org.example.Client;
 
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.FontFormatException;
-import java.awt.GraphicsEnvironment;
-import java.awt.GridLayout;
-import java.awt.Image;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
 import java.net.Socket;
 import java.util.ArrayList;
-
-import javax.swing.ImageIcon;
-import javax.swing.JDialog;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.SwingConstants;
-import javax.swing.SwingUtilities;    
+import java.awt.*;
+import javax.swing.*;
+import java.io.*;
+import java.awt.event.*;    
 
 public class Client {
     public int tileSize = 0;
-    private final int rows;
-    private final int cols;
-    private final int boardWidth;
-    private final int boardHeight;
+    private int rows = 10;
+    private int cols = 10;
+    private int boardWidth = 750;
+    private int boardHeight = 750;
     private int lives = 3;
     private boolean canMove = false;
 
@@ -51,22 +28,24 @@ public class Client {
     JPanel boardPanel = new JPanel();
     private JLabel livesLabel;
     private JLabel turnTimerLabel;
-    Color playerColour;
     private JLabel whosFirst;
   
-  
-  private final PrintWriter output;
-    private final BufferedReader serverInput;
+    private Socket socket;
+    public PrintWriter output;
 
     private boolean winnerSeenResults = false;    // Prevents the winner from seeing the score screen twice
 
     JOptionPane startUpOptionPane = new JOptionPane();
     private JDialog gameStartUpMessage;
     
-    public Client(ArrayList<Integer[]> mineList, Socket socket, boolean canMove, int dimension, int turnLength) throws IOException {  
-        // set up server connection
-        this.output = new PrintWriter(socket.getOutputStream(), true);
-        this.serverInput = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+    public Client(String SERVER_ADDRESS, int SERVER_PORT) throws IOException {  
+      System.out.println("Client created with address: " + SERVER_ADDRESS + " and port: " + SERVER_PORT);
+      this.socket = new Socket(SERVER_ADDRESS, SERVER_PORT);
+      this.output = new PrintWriter(socket.getOutputStream(), true);
+      startListeningForUpdates();
+    }
+
+    private void createGameBoard(int dimension, int turnLength, ArrayList<Integer[]> mineList, boolean canMove) {        // set up server connection
         this.boardManager = new BoardManager(resizedFlag, resizedMine, dimension, turnLength);
         this.boardManager.setMines(mineList);
         this.boardPanel = boardManager.getBoardPanel();
@@ -116,13 +95,12 @@ public class Client {
           
           livesLabel.setForeground(Color.RED);
           turnTimerLabel.setForeground(Color.RED);
-          playerColour = Color.RED;
           
         } else { // If this player waits for the other to make the first move
           
           livesLabel.setForeground(Color.BLUE);
           turnTimerLabel.setForeground(Color.BLUE);
-          playerColour = Color.BLUE;
+          
         }
         
         // Indicates which player goes first at bottom of screen
@@ -182,7 +160,7 @@ public class Client {
                         JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, null, null);
                 if (confirm == JOptionPane.YES_OPTION) {
                     output.println("LEAVE"); // Notify server that client is leaving
-                    System.exit(0);
+                    frame.dispose(); // Close the game window
                 }
             }
         });
@@ -208,11 +186,38 @@ public class Client {
     //listen to server communication of game state
     private void startListeningForUpdates() {
         new Thread(() -> {
-            try {
+          try (BufferedReader serverInput = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+          ) {
                 while (true) {
                     String message = serverInput.readLine();
+
+                    if (message == null) {
+                        break; // Handle abrupt disconnection
+                    }
+
                     String commandHeader = message.split(" ")[0];
                     String[] commandArgs = message.split(" ")[1].split("_");
+
+                    if (commandHeader.equals("GAME_BOARD")) {
+                      String minePlacement = serverInput.readLine();
+                      ArrayList<Integer[]> mineList = new ArrayList<>(); 
+                      int dimension = Integer.parseInt(serverInput.readLine().split(" ")[1]);
+                      String turn = serverInput.readLine().split(" ")[1];
+                      int turnLength = Integer.parseInt(serverInput.readLine().split(" ")[1]);
+
+                      // generate ArrayList of mines from the string
+                      for (int row = 0; row < dimension; row++) {
+                        for (int col = 0; col < dimension; col++) {
+                          char mineChar = minePlacement.charAt(row * dimension + col);
+                          if (mineChar == 'M') {
+                            Integer[] mine = {row, col};
+                            mineList.add(mine);
+                          }
+                        }
+                      }
+
+                      createGameBoard(dimension, turnLength, mineList, turn.equals("true"));
+                    }
 
                     if (commandHeader.equals("COORD")) {
                         int row = Integer.parseInt(commandArgs[0]);
@@ -238,18 +243,14 @@ public class Client {
                         boardManager.toggleGameOver();
                         // boardManager.revealMines();
                         if (0 < this.lives && !winnerSeenResults) {    // This only appears for the player that won. Prevents the loser from seeing the winner dialogue. Loser dialogue is called in BoardManager.revealMines()
-                          JLabel resultsLabel = new JLabel("<html>You Won!!<br><br>Opponent Has No Lives Remaining<br><br>Game Duration: " + commandArgs[0] + " seconds<br><br>Tiles Cleared: " + this.boardManager.getTilesClicked() + "</html>");
-                          this.boardManager.styleResults(resultsLabel);
-                          JOptionPane.showMessageDialog(panel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);
+                          JOptionPane.showMessageDialog(panel, "You Won!!\nGame Duration: " + Client.this.boardManager.getGameDuration(), "Game Results!!", JOptionPane.INFORMATION_MESSAGE);
                           this.winnerSeenResults = true;
                         }
                     } else if (commandHeader.equals("PLAYERWON")) {
                       if (!boardManager.getGameOver()) {    // Prevents the winner from having this run, only the loser
                         boardManager.toggleGameOver();
                           if (!Client.this.boardManager.getWinner()) {    // Displays a loser message if the other player won, and this player is the loser
-                            JLabel resultsLabel = new JLabel("<html>You Lost!!<br><br>Opponent Cleared All Mines<br><br>Game Duration: " + commandArgs[0] + " seconds<br><br>Tiles Cleared: " + this.boardManager.getTilesClicked() + "</html>");
-                            this.boardManager.styleResults(resultsLabel);
-                            JOptionPane.showMessageDialog(panel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);
+                            JOptionPane.showMessageDialog(panel, "You Lost!!\nGame Duration: " + Client.this.boardManager.getGameDuration(), "Game Results!!", JOptionPane.INFORMATION_MESSAGE);
                             this.winnerSeenResults = true;
                           }
                       }
@@ -268,21 +269,14 @@ public class Client {
         try {
           
           whosFirst.setText("Get Ready..."); // prepare players to move
-
-          double countDown = 3.0;
+          
+          int countDown = 3;
           while (0 <= countDown) {    // Counting down three seconds after the initial break
-            if (turnTimerLabel.getForeground() != Client.this.playerColour) {   // Flashes between default colour and yellow when the game start count down is active
-              turnTimerLabel.setForeground(Client.this.playerColour);
-            }
-            else {
-              turnTimerLabel.setForeground(Color.YELLOW);
-            }
-            turnTimerLabel.setText("Game Starting In: " + (int)Math.ceil(countDown)); // update players on when game starts
-            Thread.sleep(200);
-            countDown -= 0.2;
+            turnTimerLabel.setText("Game Starting In: " + countDown); // update players on when game starts
+            Thread.sleep(1000);
+            countDown--;
           }
           
-          turnTimerLabel.setForeground(playerColour);          
           whosFirst.setText("RACE!"); // notifies the players that it's time to move
 
         } catch (InterruptedException e) {
