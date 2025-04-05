@@ -268,7 +268,7 @@ public class BoardManager implements Serializable {
 
     // flag toggle
     public void registerFlag(Tile tile) {
-        if (tile.getText() != "") {
+        if (tile.getText() != "" || tile.getIcon() == resizedMine) {    // Returning out of function if tile is already cleared, or if a mine has been clicked/revealed (prevents this from removing it)
             return;
         }
 
