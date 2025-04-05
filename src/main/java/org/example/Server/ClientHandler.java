@@ -41,9 +41,10 @@ public class ClientHandler extends Thread {
                     String name = command.split(" ")[1];
                     int dimension = Integer.parseInt(command.split(" ")[2]);
                     String difficulty = command.split(" ")[3];
-                    String gameID = command.split(" ")[4];
-                    int turnLength = Integer.parseInt(command.split(" ")[5]);
-                    boolean publicGame = true; // not implemented yet
+                    String visibility = command.split(" ")[4];
+                    String gameID = command.split(" ")[5];
+                    int turnLength = Integer.parseInt(command.split(" ")[6]);
+                    boolean publicGame = visibility.equalsIgnoreCase("Public");
                     Server.createGame(name, dimension, difficulty, publicGame, id, gameID, turnLength);
                 }
 
