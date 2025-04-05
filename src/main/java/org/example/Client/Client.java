@@ -5,7 +5,8 @@ import java.util.ArrayList;
 import java.awt.*;
 import javax.swing.*;
 import java.io.*;
-import java.awt.event.*;    
+import java.awt.event.*;
+import org.example.Client.Main;
 
 public class Client {
     public int tileSize = 0;
@@ -33,20 +34,28 @@ public class Client {
   
     private Socket socket;
     public PrintWriter output;
+    private JFrame previousFrame; // Store the reference to the previous frame
+    private boolean menuOpened = false;
 
     private boolean winnerSeenResults = false;    // Prevents the winner from seeing the score screen twice
 
     JOptionPane startUpOptionPane = new JOptionPane();
     private JDialog gameStartUpMessage;
     
-    public Client(String SERVER_ADDRESS, int SERVER_PORT) throws IOException {  
+    public Client(String SERVER_ADDRESS, int SERVER_PORT, JFrame previousFrame) throws IOException {  
       System.out.println("Client created with address: " + SERVER_ADDRESS + " and port: " + SERVER_PORT);
       this.socket = new Socket(SERVER_ADDRESS, SERVER_PORT);
       this.output = new PrintWriter(socket.getOutputStream(), true);
+      this.previousFrame = previousFrame; // Store the reference
       startListeningForUpdates();
     }
 
     private void createGameBoard(int dimension, int turnLength, ArrayList<Integer[]> mineList, boolean canMove) {        // set up server connection
+        // Dispose of the previous frame if it exists
+        if (previousFrame != null) {
+            previousFrame.dispose();
+        }
+      
         this.boardManager = new BoardManager(resizedFlag, resizedMine, dimension, turnLength);
         this.boardManager.setMines(mineList);
         this.boardPanel = boardManager.getBoardPanel();
@@ -163,7 +172,7 @@ public class Client {
                         JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, null, null);
                 if (confirm == JOptionPane.YES_OPTION) {
                     output.println("LEAVE"); // Notify server that client is leaving
-                    frame.dispose(); // Close the game window
+                    returnToMainMenu();
                 }
             }
         });
@@ -248,7 +257,9 @@ public class Client {
                         if (0 < this.lives && !winnerSeenResults) {    // This only appears for the player that won. Prevents the loser from seeing the winner dialogue. Loser dialogue is called in BoardManager.revealMines()
                           JLabel resultsLabel = new JLabel("<html>You Won!!<br><br>Opponent Has No Lives Remaining<br><br>Game Duration: " + commandArgs[0] + " seconds<br><br>Tiles Cleared: " + this.boardManager.getTilesClicked() + "</html>");
                           this.boardManager.styleResults(resultsLabel);
-                          JOptionPane.showMessageDialog(panel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);
+                          SwingUtilities.invokeLater(() -> {
+                            JOptionPane.showMessageDialog(panel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);
+                          });
                           this.winnerSeenResults = true;
                         }
                     } else if (commandHeader.equals("PLAYERWON")) {
@@ -257,8 +268,11 @@ public class Client {
                           if (!Client.this.boardManager.getWinner()) {    // Displays a loser message if the other player won, and this player is the loser
                             JLabel resultsLabel = new JLabel("<html>You Lost!!<br><br>Opponent Cleared All Mines<br><br>Game Duration: " + commandArgs[0] + " seconds<br><br>Tiles Cleared: " + this.boardManager.getTilesClicked() + "</html>");
                             this.boardManager.styleResults(resultsLabel);
-                            JOptionPane.showMessageDialog(panel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);
+                            SwingUtilities.invokeLater(() -> {
+                              JOptionPane.showMessageDialog(panel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);
+                            });
                             this.winnerSeenResults = true;
+                            returnToMainMenu();
                           }
                       }
                     }
@@ -311,5 +325,12 @@ public class Client {
           turnTimerLabel.setText("Time: Disabled");   // Resetting back to this task after the game start count down finishes when the turn timer is disabled
         }
       }
+    }
+
+    public void returnToMainMenu() {
+      if (menuOpened) return; // Already done
+      menuOpened = true;
+      frame.dispose(); // Close the game window
+      Main.createMenu(); // Create a new main menu
     }
 }

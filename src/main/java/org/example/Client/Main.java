@@ -75,7 +75,8 @@ public class Main {
         gameNameField.setForeground(Color.WHITE);
         gameNameField.setMaximumSize(new Dimension(400, 60));
         gameNameField.setAlignmentX(Component.CENTER_ALIGNMENT);
-        gameNameField.setOpaque(false);
+        gameNameField.setOpaque(true);
+        gameNameField.setBackground(new Color(85, 85, 85));
         TitledBorder gameNameBorder = BorderFactory.createTitledBorder("Game Name");
         gameNameBorder.setTitleFont(createFont(13f));
         gameNameBorder.setTitleColor(Color.WHITE);
@@ -86,7 +87,8 @@ public class Main {
         gameDimension.setForeground(Color.WHITE);
         gameDimension.setMaximumSize(new Dimension(400, 60));
         gameDimension.setAlignmentX(Component.CENTER_ALIGNMENT);
-        gameDimension.setOpaque(false);
+        gameDimension.setOpaque(true);
+        gameDimension.setBackground(new Color(85, 85, 85));
         TitledBorder gameDimBorder = BorderFactory.createTitledBorder("Game Dimension (from 10-20)");
         gameDimBorder.setTitleFont(createFont(13f));
         gameDimBorder.setTitleColor(Color.WHITE);
@@ -97,7 +99,8 @@ public class Main {
         gameTurnLength.setForeground(Color.WHITE);
         gameTurnLength.setMaximumSize(new Dimension(400, 60));
         gameTurnLength.setAlignmentX(Component.CENTER_ALIGNMENT);
-        gameTurnLength.setOpaque(false);
+        gameTurnLength.setOpaque(true);
+        gameTurnLength.setBackground(new Color(85, 85, 85));
         TitledBorder gameTurnBorder = BorderFactory.createTitledBorder("Turn Length (0 for Unlimited)");
         gameTurnBorder.setTitleFont(createFont(13f));
         gameTurnBorder.setTitleColor(Color.WHITE);
@@ -111,7 +114,6 @@ public class Main {
         gameDifficulty.setFont(createFont(16f));
         gameDifficulty.setForeground(Color.BLACK);
         gameDifficulty.setAlignmentX(Component.CENTER_ALIGNMENT);
-        gameDifficulty.setOpaque(false);
         TitledBorder gameDiffBorder = BorderFactory.createTitledBorder("Game Difficulty");
         gameDiffBorder.setTitleFont(createFont(10f));
         gameDifficulty.setBorder(gameDiffBorder);
@@ -119,7 +121,7 @@ public class Main {
         JButton createGameButton = new JButton("Create Game");
         createGameButton.setFont(createFont(14f));
         createGameButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-        createGameButton.setMaximumSize(new Dimension(400, 50));
+        createGameButton.setMaximumSize(new Dimension(400, 100));
 
         createGamePanel.add(Box.createRigidArea(new Dimension(0, 50)));
         createGamePanel.add(createGameLabel);
@@ -153,7 +155,8 @@ public class Main {
                 JOptionPane.showMessageDialog(createGamePanel, "Please enter a valid turn length (Any positive whole number)", "Error", JOptionPane.ERROR_MESSAGE);
             } else {
                 try {
-                    stateHandler = new StateHandler(new Client(SERVER_ADDRESS, SERVER_PORT));
+                    JFrame currentFrame = (JFrame) SwingUtilities.getWindowAncestor(createGamePanel);
+                    stateHandler = new StateHandler(new Client(SERVER_ADDRESS, SERVER_PORT, currentFrame));
                     stateHandler.client.output.println("CREATE " + gameName + " " + dimension + " " + difficulty + " " + gameID + " " + turnLength);
                 } catch (IOException ex) {
                     JOptionPane.showMessageDialog(createGamePanel, "Failed to connect to server: " + ex.getMessage(), "Connection Error", JOptionPane.ERROR_MESSAGE);
@@ -264,7 +267,8 @@ public class Main {
         joinRandomButton.addActionListener(_ -> {
             // send request to server to join random game
             try {
-                stateHandler = new StateHandler(new Client(SERVER_ADDRESS, SERVER_PORT));
+                JFrame currentFrame = (JFrame) SwingUtilities.getWindowAncestor(joinRandomPanel);
+                stateHandler = new StateHandler(new Client(SERVER_ADDRESS, SERVER_PORT, currentFrame));
                 stateHandler.client.output.println("JOIN_RANDOM");
             } catch (IOException ex) {
                 JOptionPane.showMessageDialog(joinRandomPanel, "Failed to connect to server: " + ex.getMessage(), "Connection Error", JOptionPane.ERROR_MESSAGE);
@@ -288,11 +292,12 @@ public class Main {
         joinIDLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JTextField gameIDField = new JTextField();
-        gameIDField.setFont(createFont(14f));
+        gameIDField.setFont(createFont(12f));
         gameIDField.setForeground(Color.WHITE);
         gameIDField.setMaximumSize(new Dimension(400, 45));
         gameIDField.setAlignmentX(Component.CENTER_ALIGNMENT);
-        gameIDField.setOpaque(false);
+        gameIDField.setOpaque(true);
+        gameIDField.setBackground(new Color(85, 85, 85));
         TitledBorder border = BorderFactory.createTitledBorder("Game ID");
         border.setTitleFont(pixelFont.deriveFont(13f));
         border.setTitleColor(Color.WHITE);
@@ -317,7 +322,8 @@ public class Main {
                 JOptionPane.showMessageDialog(joinIDPanel, "Please fill out all fields", "Error", JOptionPane.ERROR_MESSAGE);
             } else {
                 try {
-                    stateHandler = new StateHandler(new Client(SERVER_ADDRESS, SERVER_PORT));
+                    JFrame currentFrame = (JFrame) SwingUtilities.getWindowAncestor(joinIDPanel);
+                    stateHandler = new StateHandler(new Client(SERVER_ADDRESS, SERVER_PORT, currentFrame));
                     stateHandler.client.output.println("JOIN " + gameID);
                 } catch (IOException ex) {
                     JOptionPane.showMessageDialog(joinIDPanel, "Failed to connect to server: " + ex.getMessage(), "Connection Error", JOptionPane.ERROR_MESSAGE);
@@ -364,7 +370,7 @@ public class Main {
         return frame;
     }
 
-    private static void createMenu() {
+    protected static void createMenu() {
         JPanel panel = new BackgroundPanel();
         JFrame frame = createMenu(panel);
 
