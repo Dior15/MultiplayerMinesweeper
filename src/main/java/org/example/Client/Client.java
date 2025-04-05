@@ -168,7 +168,9 @@ public class Client {
         frame.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
-                int confirm = JOptionPane.showOptionDialog(frame, "Are you sure you want to exit?", "Exit Confirmation",
+              JLabel exitLabel = new JLabel("Are you sure you want to exit?");
+              exitLabel.setFont(Main.createFont(14f));
+                int confirm = JOptionPane.showOptionDialog(frame, exitLabel, "Exit Confirmation",
                         JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, null, null);
                 if (confirm == JOptionPane.YES_OPTION) {
                     output.println("LEAVE"); // Notify server that client is leaving
@@ -185,11 +187,15 @@ public class Client {
         
         startUpOptionPane.setMessageType(JOptionPane.PLAIN_MESSAGE);
         if (!canMove) {   // For following client
-          startUpOptionPane.setMessage("Opponent is making the first move...\nPlease wait for them to make their decision...");
+          JLabel waitingLabel = new JLabel("<html>Opponent is making the first move...<br><br>Please wait for them to make their decision...</html>");
+          waitingLabel.setFont(Main.createFont(14f));
+          startUpOptionPane.setMessage(waitingLabel);
           gameStartUpMessage = startUpOptionPane.createDialog(null, "Game Starting Soon!!");
           gameStartUpMessage.setVisible(true);
         } else {    // For leading client
-          startUpOptionPane.setMessage("You get to make the first move!!\nPlease don't keep your opponent waiting...");
+          JLabel waitingLabel = new JLabel("<html>You get to make the first move!!<br><br>Please don't keep your opponent waiting...</html>");
+          waitingLabel.setFont(Main.createFont(14f));
+          startUpOptionPane.setMessage(waitingLabel);
           gameStartUpMessage = startUpOptionPane.createDialog(null, "Game Starting Soon!!");
           gameStartUpMessage.setVisible(true);
         }
