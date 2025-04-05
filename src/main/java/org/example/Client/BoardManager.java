@@ -138,7 +138,9 @@ public class BoardManager implements Serializable {
         tile.setBackground(new Color(224, 224, 224));
         tile.setBorder(BorderFactory.createLineBorder(Color.GRAY));
         
-        tilesClicked += 1;
+        if (tile.getIcon() == null && tile.getText().equals("")) {
+          tilesClicked += 1;
+        }
 
         // count number of mines nearby
         for (int i = row - 1; i <= row + 1; i++) {
@@ -220,7 +222,9 @@ public class BoardManager implements Serializable {
                 }
             }
         }
-        tilesClicked += 1;
+        if (selectedTile.getIcon() == null && selectedTile.getText().equals("")) {
+          tilesClicked += 1;
+        }
     }
 
     // checks tile clicked, updates all clients on game information and updates clients lives
