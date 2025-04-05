@@ -40,7 +40,7 @@ public class Server {
         private String name;
         private String gameID;
         private int dimension;
-        private ArrayList<Integer[]> mineList;
+        private String mineList;
         private String difficulty;
         private boolean publicGame;
         private ArrayList<ServerClient> players = new ArrayList<>();
@@ -82,23 +82,20 @@ public class Server {
                     for (int i = 0; i < players.size(); i++) {
                         try {
                             Socket c = players.get(i).getClientSocket();
-                            ObjectOutputStream out = new ObjectOutputStream(c.getOutputStream());
-                            ServerClient clientSocket = players.get(i);
-                            
-                            out.writeObject(mineList);
-                            out.flush();
-                            out.writeInt(dimension);
-                            out.flush();
+                            PrintWriter out = new PrintWriter(c.getOutputStream(), true);
+
+                            out.println("GAME_BOARD " + gameID);
+                            out.println("MINE_LIST " + mineList);
+                            out.println("DIMENSION " + dimension);
                     
                             // send first move to client
                             if (i == firstMove) {
-                                out.writeBoolean(true);
+                                out.println("TURN " + true);
                             } else {
-                                out.writeBoolean(false);
+                                out.println("TURN " + false);
                             }
 
-                            out.flush();
-                            out.writeInt(turnLength);
+                            out.println("TURN_LENGTH " + turnLength);
                             out.flush();
                         } catch (IOException e) {
                             e.printStackTrace();
@@ -110,8 +107,8 @@ public class Server {
         }
 
         // generate 
-        private ArrayList<Integer[]> generateMines(String difficulty, int dimension) {
-            ArrayList<Integer[]> mineList = new ArrayList<>();
+        private String generateMines(String difficulty, int dimension) {
+            StringBuilder mineString = new StringBuilder();
             Random random = new Random();
             int rows = dimension;
             int cols = dimension;
@@ -139,12 +136,15 @@ public class Server {
             for (int i = 0; i < rows; i++) {
                 for (int j = 0; j < cols; j++) {
                     if (random.nextDouble() < density) {
-                        mineList.add(new Integer[] {i, j});
+                        mineString.append("M");
+                    } else {
+                        mineString.append("O");
                     }
                 }
+                mineString.append("|");
             }
 
-            return mineList;
+            return mineString.toString();
         }
     }
 
@@ -301,7 +301,7 @@ public class Server {
 
                         // Notify all players in the game that it has ended
                         for (ServerClient clientSocket : game.players) {
-                            broadcastTo("GAMEOVER " + clientSocket.getId() + " PLAYER-LEFT-GAME");
+                            broadcastTo("GAMEOVER " + clientSocket.getId());
                         }
 
                         break;

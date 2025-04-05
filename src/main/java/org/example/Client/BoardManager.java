@@ -77,6 +77,7 @@ public class BoardManager implements Serializable {
     public BoardManager(ImageIcon resizedFlag, ImageIcon resizedMine, int dimension, int turnLength) {
         this.resizedMine = resizedMine;
         this.resizedFlag = resizedFlag;
+        this.tilesClicked = 0;   
         
         this.rows = dimension;    // Setting the dimensions of the board to be played on
         this.cols = dimension;

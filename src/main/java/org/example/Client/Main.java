@@ -6,18 +6,29 @@ import javax.swing.border.TitledBorder;
 import java.awt.*;
 import java.io.File;
 import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.PrintWriter;
-import java.net.Socket;
-import java.util.ArrayList;
 import java.util.UUID;
 
 public class Main {
-    private static PrintWriter output;
-    private static ObjectInputStream input;
-    private static Socket socket;
     private static Font pixelFont;
     private static Image backgroundImg;
+
+    private static String SERVER_ADDRESS = "localhost";
+    private static int SERVER_PORT = 5000;
+    private static StateHandler stateHandler;
+
+    private static class StateHandler {
+        public boolean inGame = false;
+        public Client client;
+
+        public StateHandler(Client client) {
+            this.client = client;
+        }
+
+        public void disconnect() {
+            this.client = null;
+            this.inGame = false;
+        }
+    }
     
     private static Font createFont(float size) {
         try { // Create pixelFont from ttf in resources directory
@@ -123,7 +134,7 @@ public class Main {
         createGamePanel.add(Box.createRigidArea(new Dimension(0, 10)));
         createGamePanel.add(createGameButton);
 
-        createGameButton.addActionListener(e -> {
+        createGameButton.addActionListener(_ -> {
             String gameName = gameNameField.getText();
             String dimension = gameDimension.getText();
             String turnLength = gameTurnLength.getText();
@@ -140,7 +151,13 @@ public class Main {
             } else if (!turnLength.matches("0|[1-9][0-9]*")) {   // Checking if the value is an integer 0 or greater
                 JOptionPane.showMessageDialog(createGamePanel, "Please enter a valid turn length (Any positive whole number)", "Error", JOptionPane.ERROR_MESSAGE);
             } else {
-                output.println("CREATE " + gameName + " " + dimension + " " + difficulty + " " + gameID + " " + turnLength);
+                try {
+                    stateHandler = new StateHandler(new Client(SERVER_ADDRESS, SERVER_PORT));
+                    stateHandler.client.output.println("CREATE " + gameName + " " + dimension + " " + difficulty + " " + gameID + " " + turnLength);
+                } catch (IOException ex) {
+                    JOptionPane.showMessageDialog(createGamePanel, "Failed to connect to server: " + ex.getMessage(), "Connection Error", JOptionPane.ERROR_MESSAGE);
+                    ex.printStackTrace();
+                }
 
                 // clear all frame components
                 JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(createGamePanel);
@@ -200,8 +217,12 @@ public class Main {
                 contentPanel.add(cancelButton);
                 contentPanel.add(Box.createRigidArea(new Dimension(0, 100)));
 
-                cancelButton.addActionListener(e1 -> {
-                    output.println("LEAVE");
+                cancelButton.addActionListener(_ -> {
+                    if (stateHandler.inGame) {
+                        stateHandler.client.output.println("LEAVE " + gameID);
+                        stateHandler.disconnect();
+                    }
+                    
                     JOptionPane.showMessageDialog(loadingPanel, "Game cancelled", "Cancelled", JOptionPane.INFORMATION_MESSAGE);
                     frame.dispose();
                     createMenu();
@@ -243,9 +264,15 @@ public class Main {
         joinRandomPanel.add(Box.createRigidArea(new Dimension(0, 10)));
         joinRandomPanel.add(joinRandomButton);
 
-        joinRandomButton.addActionListener(e -> {
+        joinRandomButton.addActionListener(_ -> {
             // send request to server to join random game
-            output.println("JOIN_RANDOM");
+            try {
+                stateHandler = new StateHandler(new Client(SERVER_ADDRESS, SERVER_PORT));
+                stateHandler.client.output.println("JOIN_RANDOM");
+            } catch (IOException ex) {
+                JOptionPane.showMessageDialog(joinRandomPanel, "Failed to connect to server: " + ex.getMessage(), "Connection Error", JOptionPane.ERROR_MESSAGE);
+                ex.printStackTrace();
+            }
         });
 
         joinRandomPanel.setBackground(new Color(75,75,75, 220));
@@ -287,14 +314,20 @@ public class Main {
         joinIDPanel.add(Box.createRigidArea(new Dimension(0, 10)));
         joinIDPanel.add(joinIDButton);
 
-        joinIDButton.addActionListener(e -> {
+        joinIDButton.addActionListener(_ -> {
             String gameID = gameIDField.getText();
 
             // error handling
             if (gameID.isEmpty()) {
                 JOptionPane.showMessageDialog(joinIDPanel, "Please fill out all fields", "Error", JOptionPane.ERROR_MESSAGE);
             } else {
-                output.println("JOIN " + gameID);
+                try {
+                    stateHandler = new StateHandler(new Client(SERVER_ADDRESS, SERVER_PORT));
+                    stateHandler.client.output.println("JOIN " + gameID);
+                } catch (IOException ex) {
+                    JOptionPane.showMessageDialog(joinIDPanel, "Failed to connect to server: " + ex.getMessage(), "Connection Error", JOptionPane.ERROR_MESSAGE);
+                    ex.printStackTrace();
+                }
             }
         });
 
@@ -382,41 +415,18 @@ public class Main {
 
         try {
             // default server address and port
-            String SERVER_ADDRESS = "localhost";
-            int SERVER_PORT = 5000;
+            SERVER_ADDRESS = "localhost";
+            SERVER_PORT = 5000;
 
             // if server address and port are provided
-            if (args.length == 2) {
+            if (args.length == 1) {
                 SERVER_ADDRESS = args[0];
                 SERVER_PORT = Integer.parseInt(args[1]);
             }
-
-            // connect to server
-            try {
-                socket = new Socket(SERVER_ADDRESS, SERVER_PORT);
-                output = new PrintWriter(socket.getOutputStream(), true);
-                input = new ObjectInputStream(socket.getInputStream());
-                System.out.println("Connected to server on " + SERVER_ADDRESS + ":" + SERVER_PORT);
-            } catch (java.net.ConnectException e) {
-                JOptionPane.showMessageDialog(null, "Unable to connect to the server. Please ensure the server is running and try again.", "Connection Error", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-            
-            @SuppressWarnings("unchecked")
-            ArrayList<Integer[]> mineList = (ArrayList<Integer[]>) input.readObject();
-
-            // check if client has first move
-            int dimension = input.readInt();
-            boolean canMove = input.readBoolean();
-            int turnLength = input.readInt();
-
-            System.out.println("Client can move: " + canMove);
-
-            // start client
-            new Client(mineList, socket, canMove, dimension, turnLength);
             
         } catch (Exception e) {
             e.printStackTrace();
         }
+        
     }
 }
