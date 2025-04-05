@@ -155,7 +155,8 @@ public class Main {
                 JOptionPane.showMessageDialog(createGamePanel, "Please enter a valid turn length (Any positive whole number)", "Error", JOptionPane.ERROR_MESSAGE);
             } else {
                 try {
-                    stateHandler = new StateHandler(new Client(SERVER_ADDRESS, SERVER_PORT));
+                    JFrame currentFrame = (JFrame) SwingUtilities.getWindowAncestor(createGamePanel);
+                    stateHandler = new StateHandler(new Client(SERVER_ADDRESS, SERVER_PORT, currentFrame));
                     stateHandler.client.output.println("CREATE " + gameName + " " + dimension + " " + difficulty + " " + gameID + " " + turnLength);
                 } catch (IOException ex) {
                     JOptionPane.showMessageDialog(createGamePanel, "Failed to connect to server: " + ex.getMessage(), "Connection Error", JOptionPane.ERROR_MESSAGE);
@@ -266,7 +267,8 @@ public class Main {
         joinRandomButton.addActionListener(_ -> {
             // send request to server to join random game
             try {
-                stateHandler = new StateHandler(new Client(SERVER_ADDRESS, SERVER_PORT));
+                JFrame currentFrame = (JFrame) SwingUtilities.getWindowAncestor(joinRandomPanel);
+                stateHandler = new StateHandler(new Client(SERVER_ADDRESS, SERVER_PORT, currentFrame));
                 stateHandler.client.output.println("JOIN_RANDOM");
             } catch (IOException ex) {
                 JOptionPane.showMessageDialog(joinRandomPanel, "Failed to connect to server: " + ex.getMessage(), "Connection Error", JOptionPane.ERROR_MESSAGE);
@@ -320,7 +322,8 @@ public class Main {
                 JOptionPane.showMessageDialog(joinIDPanel, "Please fill out all fields", "Error", JOptionPane.ERROR_MESSAGE);
             } else {
                 try {
-                    stateHandler = new StateHandler(new Client(SERVER_ADDRESS, SERVER_PORT));
+                    JFrame currentFrame = (JFrame) SwingUtilities.getWindowAncestor(joinIDPanel);
+                    stateHandler = new StateHandler(new Client(SERVER_ADDRESS, SERVER_PORT, currentFrame));
                     stateHandler.client.output.println("JOIN " + gameID);
                 } catch (IOException ex) {
                     JOptionPane.showMessageDialog(joinIDPanel, "Failed to connect to server: " + ex.getMessage(), "Connection Error", JOptionPane.ERROR_MESSAGE);
@@ -367,7 +370,7 @@ public class Main {
         return frame;
     }
 
-    private static void createMenu() {
+    protected static void createMenu() {
         JPanel panel = new BackgroundPanel();
         JFrame frame = createMenu(panel);
 
