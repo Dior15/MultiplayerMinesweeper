@@ -71,7 +71,7 @@ public class Main {
         createGameLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JTextField gameNameField = new JTextField();
-        gameNameField.setFont(createFont(12f));
+        gameNameField.setFont(createFont(13f));
         gameNameField.setForeground(Color.WHITE);
         gameNameField.setMaximumSize(new Dimension(400, 60));
         gameNameField.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -83,7 +83,7 @@ public class Main {
         gameNameField.setBorder(gameNameBorder);
 
         JTextField gameDimension = new JTextField();
-        gameDimension.setFont(createFont(12f));
+        gameDimension.setFont(createFont(13f));
         gameDimension.setForeground(Color.WHITE);
         gameDimension.setMaximumSize(new Dimension(400, 60));
         gameDimension.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -95,7 +95,7 @@ public class Main {
         gameDimension.setBorder(gameDimBorder);
 
         JTextField gameTurnLength = new JTextField();
-        gameTurnLength.setFont(createFont(12f));
+        gameTurnLength.setFont(createFont(13f));
         gameTurnLength.setForeground(Color.WHITE);
         gameTurnLength.setMaximumSize(new Dimension(400, 60));
         gameTurnLength.setAlignmentX(Component.CENTER_ALIGNMENT);
@@ -118,6 +118,18 @@ public class Main {
         gameDiffBorder.setTitleFont(createFont(10f));
         gameDifficulty.setBorder(gameDiffBorder);
 
+        gameDifficulty.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(
+                JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus
+            ) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                // Add 5px of padding on all sides
+                setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+                return this;
+            }
+        });
+
         JComboBox<String> gameVisibility = new JComboBox<>();
         gameVisibility.addItem("Public");
         gameVisibility.addItem("Private");
@@ -128,6 +140,18 @@ public class Main {
         TitledBorder gameVisBorder = BorderFactory.createTitledBorder("Game Visibility");
         gameVisBorder.setTitleFont(createFont(10f));
         gameVisibility.setBorder(gameVisBorder);
+
+        gameVisibility.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(
+                JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus
+            ) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                // Add 5px of padding on all sides
+                setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+                return this;
+            }
+        });
 
         JButton createGameButton = new JButton("Create Game");
         createGameButton.setFont(createFont(14f));
@@ -313,7 +337,7 @@ public class Main {
         joinIDLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JTextField gameIDField = new JTextField();
-        gameIDField.setFont(createFont(12f));
+        gameIDField.setFont(createFont(13f));
         gameIDField.setForeground(Color.WHITE);
         gameIDField.setMaximumSize(new Dimension(400, 60));
         gameIDField.setAlignmentX(Component.CENTER_ALIGNMENT);
