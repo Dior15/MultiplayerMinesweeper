@@ -246,14 +246,18 @@ public class Client {
                         boardManager.toggleGameOver();
                         // boardManager.revealMines();
                         if (0 < this.lives && !winnerSeenResults) {    // This only appears for the player that won. Prevents the loser from seeing the winner dialogue. Loser dialogue is called in BoardManager.revealMines()
-                          JOptionPane.showMessageDialog(panel, "You Won!!\nGame Duration: " + Client.this.boardManager.getGameDuration(), "Game Results!!", JOptionPane.INFORMATION_MESSAGE);
+                          JLabel resultsLabel = new JLabel("<html>You Won!!<br><br>Opponent Has No Lives Remaining<br><br>Game Duration: " + commandArgs[0] + " seconds<br><br>Tiles Cleared: " + this.boardManager.getTilesClicked() + "</html>");
+                          this.boardManager.styleResults(resultsLabel);
+                          JOptionPane.showMessageDialog(panel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);
                           this.winnerSeenResults = true;
                         }
                     } else if (commandHeader.equals("PLAYERWON")) {
                       if (!boardManager.getGameOver()) {    // Prevents the winner from having this run, only the loser
                         boardManager.toggleGameOver();
                           if (!Client.this.boardManager.getWinner()) {    // Displays a loser message if the other player won, and this player is the loser
-                            JOptionPane.showMessageDialog(panel, "You Lost!!\nGame Duration: " + Client.this.boardManager.getGameDuration(), "Game Results!!", JOptionPane.INFORMATION_MESSAGE);
+                            JLabel resultsLabel = new JLabel("<html>You Lost!!<br><br>Opponent Cleared All Mines<br><br>Game Duration: " + commandArgs[0] + " seconds<br><br>Tiles Cleared: " + this.boardManager.getTilesClicked() + "</html>");
+                            this.boardManager.styleResults(resultsLabel);
+                            JOptionPane.showMessageDialog(panel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);
                             this.winnerSeenResults = true;
                           }
                       }
