@@ -2,7 +2,6 @@ package org.example.Client;
 
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
-
 import java.awt.*;
 import java.io.File;
 import java.io.IOException;
@@ -29,7 +28,7 @@ public class Main {
             this.inGame = false;
         }
     }
-    
+
     private static Font createFont(float size) {
         try { // Create pixelFont from ttf in resources directory
             pixelFont = Font.createFont(Font.TRUETYPE_FONT, new File("src/main/resources/PressStart2P-Regular.ttf")).deriveFont(size);
@@ -64,7 +63,7 @@ public class Main {
         createGamePanel.setLayout(new BoxLayout(createGamePanel, BoxLayout.Y_AXIS));
         createGamePanel.setAlignmentX(Component.CENTER_ALIGNMENT);
         createGamePanel.setMaximumSize(new Dimension(400, 300));
-        createGamePanel.add(Box.createRigidArea(new Dimension(50, 50)));
+        createGamePanel.setBackground(new Color(75, 75, 75, 220));
 
         JLabel createGameLabel = new JLabel("Create New Game");
         createGameLabel.setFont(createFont(25f));
@@ -120,8 +119,9 @@ public class Main {
         JButton createGameButton = new JButton("Create Game");
         createGameButton.setFont(createFont(14f));
         createGameButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-        createGameButton.setMaximumSize(new Dimension(400, 100));
+        createGameButton.setMaximumSize(new Dimension(400, 50));
 
+        createGamePanel.add(Box.createRigidArea(new Dimension(0, 50)));
         createGamePanel.add(createGameLabel);
         createGamePanel.add(Box.createRigidArea(new Dimension(0, 10)));
         createGamePanel.add(gameNameField);
@@ -133,6 +133,7 @@ public class Main {
         createGamePanel.add(gameDifficulty);
         createGamePanel.add(Box.createRigidArea(new Dimension(0, 10)));
         createGamePanel.add(createGameButton);
+        createGamePanel.add(Box.createRigidArea(new Dimension(0, 50)));
 
         createGameButton.addActionListener(_ -> {
             String gameName = gameNameField.getText();
@@ -163,7 +164,7 @@ public class Main {
                 JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(createGamePanel);
                 frame.getContentPane().removeAll();
                 frame.repaint();
-
+                
                 // centered loading screen
                 JPanel loadingPanel = new BackgroundPanel();
                 loadingPanel.setLayout(new BoxLayout(loadingPanel, BoxLayout.Y_AXIS));
@@ -175,16 +176,16 @@ public class Main {
                 contentPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
                 contentPanel.setMaximumSize(new Dimension(800, 600));
                 contentPanel.setBackground(new Color(75,75,75,220));
-                
+
                 JLabel loadingLabel = new JLabel("Waiting for players...");
                 loadingLabel.setFont(createFont(25f));
                 loadingLabel.setForeground(new Color(0, 0, 128));
                 loadingLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-                contentPanel.add(Box.createRigidArea(new Dimension(0 ,100)));
+                contentPanel.add(Box.createRigidArea(new Dimension(0,100)));
                 contentPanel.add(loadingLabel);
-                contentPanel.add(Box.createRigidArea(new Dimension(0, 75)));
-                
+                contentPanel.add(Box.createRigidArea(new Dimension(0,75)));
+
                 // Labels summarizing game info during the waiting room
                 JLabel IDLabel = new JLabel("Game ID: " + gameID);
                 IDLabel.setFont(pixelFont);
@@ -200,45 +201,41 @@ public class Main {
                 difficultyLabel.setFont(pixelFont);
                 difficultyLabel.setForeground(new Color(0, 128, 0));
                 difficultyLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-                
+
                 contentPanel.add(IDLabel);
                 contentPanel.add(Box.createRigidArea(new Dimension(0, 50)));
-
                 contentPanel.add(nameLabel);
                 contentPanel.add(Box.createRigidArea(new Dimension(0, 50)));
-
                 contentPanel.add(difficultyLabel);
                 contentPanel.add(Box.createRigidArea(new Dimension(0, 75)));
 
                 JButton cancelButton = new JButton("Cancel Game");
                 cancelButton.setFont(createFont(14f));
                 cancelButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-                cancelButton.setMaximumSize(new Dimension(400, 50));
-                contentPanel.add(cancelButton);
-                contentPanel.add(Box.createRigidArea(new Dimension(0, 100)));
+                cancelButton.setMaximumSize(new Dimension(400, 100));
 
                 cancelButton.addActionListener(_ -> {
                     if (stateHandler.inGame) {
                         stateHandler.client.output.println("LEAVE " + gameID);
                         stateHandler.disconnect();
                     }
-                    
+
                     JOptionPane.showMessageDialog(loadingPanel, "Game cancelled", "Cancelled", JOptionPane.INFORMATION_MESSAGE);
                     frame.dispose();
                     createMenu();
                 });
 
-                loadingPanel.add(Box.createRigidArea(new Dimension(0, 100)));
+                contentPanel.add(cancelButton);
+                contentPanel.add(Box.createRigidArea(new Dimension(0, 100)));
+
+                loadingPanel.add(Box.createVerticalGlue());
                 loadingPanel.add(contentPanel);
-                loadingPanel.add(Box.createRigidArea(new Dimension(0, 100)));
-                
+                loadingPanel.add(Box.createVerticalGlue());
+
                 frame.add(loadingPanel, BorderLayout.CENTER);
                 frame.revalidate();
             }
         });
-
-        createGamePanel.add(Box.createRigidArea(new Dimension(50, 50)));
-        createGamePanel.setBackground(new Color(75,75,75, 220));
 
         return createGamePanel;
     }
@@ -274,8 +271,6 @@ public class Main {
                 ex.printStackTrace();
             }
         });
-
-        joinRandomPanel.setBackground(new Color(75,75,75, 220));
 
         return joinRandomPanel;
     }
@@ -331,8 +326,6 @@ public class Main {
             }
         });
 
-        joinIDPanel.setBackground(new Color(75,75,75, 220));
-        
         return joinIDPanel;
     }
 
@@ -351,10 +344,12 @@ public class Main {
         }
 
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setOpaque(true);
+
         JPanel titlePanel = new JPanel();
         titlePanel.setLayout(new BoxLayout(titlePanel, BoxLayout.Y_AXIS));
         titlePanel.setBackground(new Color(75,75,75,220));
-        
+
         JLabel title = new JLabel("MineSweeper Multiplayer");
         title.setFont(createFont(40f));
         title.setForeground(new Color(255, 50, 50));
@@ -364,7 +359,6 @@ public class Main {
         titlePanel.add(Box.createRigidArea(new Dimension(1000, 50)));
         titlePanel.add(title);
         titlePanel.add(Box.createRigidArea(new Dimension(1000, 50)));
-
         panel.add(titlePanel);
 
         return frame;
@@ -378,33 +372,35 @@ public class Main {
         JPanel joinRandomPanel = joinRandom();
         JPanel joinIDPanel = joinID();
 
-        JPanel mainPanel = new BackgroundPanel();
-        mainPanel.setLayout(new GridBagLayout());
+        JPanel mainPanel = new JPanel(new GridBagLayout());
+        mainPanel.setOpaque(false);
         GridBagConstraints gbc = new GridBagConstraints();
 
         JPanel rightPanel = new JPanel();
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
-        rightPanel.setPreferredSize(new Dimension(500, 400));
         rightPanel.add(Box.createRigidArea(new Dimension(50, 50)));
         rightPanel.add(joinRandomPanel);
         rightPanel.add(joinIDPanel);
         rightPanel.add(Box.createRigidArea(new Dimension(50, 50)));
-        rightPanel.setBackground(new Color(75,75,75, 220));
+        rightPanel.setBackground(new Color(75,75,75,220));
 
-        createGamePanel.setPreferredSize(new Dimension(500, 400)); 
 
-        // Constraints for createGamePanel
+        createGamePanel.setPreferredSize(new Dimension(500, 400));
+        rightPanel.setPreferredSize(new Dimension(500, 400));
+
         gbc.gridx = 0;
         gbc.weightx = 0.5;
         gbc.anchor = GridBagConstraints.EAST;
         mainPanel.add(createGamePanel, gbc);
 
-        // Constraints for rightPanel
         gbc.gridx = 1;
         gbc.anchor = GridBagConstraints.WEST;
         mainPanel.add(rightPanel, gbc);
 
+        panel.add(Box.createRigidArea(new Dimension(0, 50)));
         panel.add(mainPanel);
+        panel.add(Box.createRigidArea(new Dimension(0, 50)));
+
         frame.add(panel, BorderLayout.CENTER);
         frame.setVisible(true);
     }
