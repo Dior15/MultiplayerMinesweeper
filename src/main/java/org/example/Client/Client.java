@@ -15,6 +15,7 @@ public class Client {
     private int boardHeight = 750;
     private int lives = 3;
     private boolean canMove = false;
+    Color playerColour;
 
     // create icons for flags and mines
     private static Image flagImage = new ImageIcon("src/main/resources/flag.png").getImage();
@@ -95,11 +96,13 @@ public class Client {
           
           livesLabel.setForeground(Color.RED);
           turnTimerLabel.setForeground(Color.RED);
+          playerColour = Color.RED;
           
         } else { // If this player waits for the other to make the first move
           
           livesLabel.setForeground(Color.BLUE);
           turnTimerLabel.setForeground(Color.BLUE);
+          playerColour = Color.BLUE;
           
         }
         
@@ -267,15 +270,21 @@ public class Client {
     private class RefreshTurnTimer implements Runnable {    // Refreshes the turn time remaining on the UI every 0.2 seconds
       public void run() {
         try {
-          
           whosFirst.setText("Get Ready..."); // prepare players to move
           
-          int countDown = 3;
+          double countDown = 3.0;
           while (0 <= countDown) {    // Counting down three seconds after the initial break
-            turnTimerLabel.setText("Game Starting In: " + countDown); // update players on when game starts
-            Thread.sleep(1000);
-            countDown--;
+            if (turnTimerLabel.getForeground() != Client.this.playerColour) {   // Flashes between default colour and yellow when the game start count down is active
+              turnTimerLabel.setForeground(Client.this.playerColour);
+            }
+            else {
+              turnTimerLabel.setForeground(Color.YELLOW);
+            }
+            turnTimerLabel.setText("Game Starting In: " + (int)Math.ceil(countDown)); // update players on when game starts
+            Thread.sleep(200);
+            countDown -= 0.2;
           }
+          turnTimerLabel.setForeground(playerColour);
           
           whosFirst.setText("RACE!"); // notifies the players that it's time to move
 
