@@ -29,7 +29,7 @@ public class Main {
         }
     }
 
-    private static Font createFont(float size) {
+    protected static Font createFont(float size) {
         try { // Create pixelFont from ttf in resources directory
             pixelFont = Font.createFont(Font.TRUETYPE_FONT, new File("src/main/resources/PressStart2P-Regular.ttf")).deriveFont(size);
             return pixelFont;
@@ -184,20 +184,30 @@ public class Main {
 
             // error handling
             if (gameName.isEmpty() || dimension.isEmpty() || turnLength.isEmpty()) {
-                JOptionPane.showMessageDialog(createGamePanel, "Please fill out all fields", "Error", JOptionPane.ERROR_MESSAGE);
+                JLabel errorLabel = new JLabel("Please fill out all fields");
+                errorLabel.setFont(createFont(14f));
+                JOptionPane.showMessageDialog(createGamePanel, errorLabel, "Error", JOptionPane.ERROR_MESSAGE);
             } else if (!dimension.matches("[0-9]+")) {
-                JOptionPane.showMessageDialog(createGamePanel, "Please enter a valid dimension (Integer)", "Error", JOptionPane.ERROR_MESSAGE);
+                JLabel errorLabel = new JLabel("Please enter a valid dimension (Integer)");
+                errorLabel.setFont(createFont(14f));
+                JOptionPane.showMessageDialog(createGamePanel, errorLabel, "Error", JOptionPane.ERROR_MESSAGE);
             } else if (Integer.parseInt(dimension) < 10 || Integer.parseInt(dimension) > 20) {
-                JOptionPane.showMessageDialog(createGamePanel, "Please enter a dimension greater than 10 and less than 20", "Error", JOptionPane.ERROR_MESSAGE);
+                JLabel errorLabel = new JLabel("Please enter a dimension greater than 10 and less than 20");
+                errorLabel.setFont(createFont(14f));
+                JOptionPane.showMessageDialog(createGamePanel, errorLabel, "Error", JOptionPane.ERROR_MESSAGE);
             } else if (!turnLength.matches("0|[1-9][0-9]*")) {   // Checking if the value is an integer 0 or greater
-                JOptionPane.showMessageDialog(createGamePanel, "Please enter a valid turn length (Any positive whole number)", "Error", JOptionPane.ERROR_MESSAGE);
+                JLabel errorLabel = new JLabel("Please enter a valid turn length (Any positive whole number)");
+                errorLabel.setFont(createFont(14f));
+                JOptionPane.showMessageDialog(createGamePanel, errorLabel, "Error", JOptionPane.ERROR_MESSAGE);
             } else {
                 try {
                     JFrame currentFrame = (JFrame) SwingUtilities.getWindowAncestor(createGamePanel);
                     stateHandler = new StateHandler(new Client(SERVER_ADDRESS, SERVER_PORT, currentFrame));
                     stateHandler.client.output.println("CREATE " + gameName + " " + dimension + " " + difficulty + " " + visibility + " " + gameID + " " + turnLength);
                 } catch (IOException ex) {
-                    JOptionPane.showMessageDialog(createGamePanel, "Failed to connect to server: " + ex.getMessage(), "Connection Error", JOptionPane.ERROR_MESSAGE);
+                    JLabel errorLabel = new JLabel("Failed to connect to server: " + ex.getMessage());
+                    errorLabel.setFont(createFont(14f));
+                    JOptionPane.showMessageDialog(createGamePanel, errorLabel, "Connection Error", JOptionPane.ERROR_MESSAGE);
                     ex.printStackTrace();
                 }
 
@@ -268,7 +278,9 @@ public class Main {
                         stateHandler.disconnect();
                     }
 
-                    JOptionPane.showMessageDialog(loadingPanel, "Game cancelled", "Cancelled", JOptionPane.INFORMATION_MESSAGE);
+                    JLabel cancelLabel = new JLabel("Game cancelled");
+                    cancelLabel.setFont(createFont(14f));
+                    JOptionPane.showMessageDialog(loadingPanel, cancelLabel, "Cancelled", JOptionPane.INFORMATION_MESSAGE);
                     frame.dispose();
                     createMenu();
                 });
@@ -316,7 +328,9 @@ public class Main {
                 stateHandler = new StateHandler(new Client(SERVER_ADDRESS, SERVER_PORT, currentFrame));
                 stateHandler.client.output.println("JOIN_RANDOM");
             } catch (IOException ex) {
-                JOptionPane.showMessageDialog(joinRandomPanel, "Failed to connect to server: " + ex.getMessage(), "Connection Error", JOptionPane.ERROR_MESSAGE);
+                JLabel errorLabel = new JLabel("Failed to connect to server: " + ex.getMessage());
+                errorLabel.setFont(createFont(14f));
+                JOptionPane.showMessageDialog(joinRandomPanel, errorLabel, "Connection Error", JOptionPane.ERROR_MESSAGE);
                 ex.printStackTrace();
             }
         });
@@ -364,14 +378,18 @@ public class Main {
 
             // error handling
             if (gameID.isEmpty()) {
-                JOptionPane.showMessageDialog(joinIDPanel, "Please fill out all fields", "Error", JOptionPane.ERROR_MESSAGE);
+                JLabel errorLabel = new JLabel("Please fill out all fields");
+                errorLabel.setFont(createFont(14f));
+                JOptionPane.showMessageDialog(joinIDPanel, errorLabel, "Error", JOptionPane.ERROR_MESSAGE);
             } else {
                 try {
                     JFrame currentFrame = (JFrame) SwingUtilities.getWindowAncestor(joinIDPanel);
                     stateHandler = new StateHandler(new Client(SERVER_ADDRESS, SERVER_PORT, currentFrame));
                     stateHandler.client.output.println("JOIN " + gameID);
                 } catch (IOException ex) {
-                    JOptionPane.showMessageDialog(joinIDPanel, "Failed to connect to server: " + ex.getMessage(), "Connection Error", JOptionPane.ERROR_MESSAGE);
+                    JLabel errorLabel = new JLabel("Failed to connect to server: " + ex.getMessage());
+                    errorLabel.setFont(createFont(14f));
+                    JOptionPane.showMessageDialog(joinIDPanel, errorLabel, "Connection Error", JOptionPane.ERROR_MESSAGE);
                     ex.printStackTrace();
                 }
             }
