@@ -69,6 +69,8 @@ public class Main {
         }
     }
 
+    // Create game panel with input fields and button to create a new game
+    // Also handles error checking and sending the create game request to the server
     private static JPanel createGame() {
         JPanel createGamePanel = new JPanel();
         createGamePanel.setLayout(new BoxLayout(createGamePanel, BoxLayout.Y_AXIS));
@@ -76,11 +78,13 @@ public class Main {
         createGamePanel.setMaximumSize(new Dimension(400, 300));
         createGamePanel.setBackground(new Color(75, 75, 75, 220));
 
+        // Create game label configuration
         JLabel createGameLabel = new JLabel("Create New Game");
         createGameLabel.setFont(createFont(25f));
         createGameLabel.setForeground(new Color(100, 255, 100));
         createGameLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+        // Create game input fields configuration
         JTextField gameNameField = new JTextField();
         gameNameField.setFont(createFont(13f));
         gameNameField.setForeground(Color.WHITE);
@@ -120,6 +124,7 @@ public class Main {
         gameTurnBorder.setTitleColor(Color.WHITE);
         gameTurnLength.setBorder(gameTurnBorder);
 
+        // Dropdown boxes for game difficulty and visibility
         JComboBox<String> gameDifficulty = new JComboBox<>();
         gameDifficulty.addItem("Easy");
         gameDifficulty.addItem("Medium");
@@ -132,6 +137,7 @@ public class Main {
         gameDiffBorder.setTitleFont(createFont(10f));
         gameDifficulty.setBorder(gameDiffBorder);
 
+        // Adds border to the items in the dropdown box
         gameDifficulty.setRenderer(new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(
@@ -155,6 +161,7 @@ public class Main {
         gameVisBorder.setTitleFont(createFont(10f));
         gameVisibility.setBorder(gameVisBorder);
 
+        // Adds border to the items in the dropdown box
         gameVisibility.setRenderer(new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(
@@ -167,11 +174,13 @@ public class Main {
             }
         });
 
+        // Create game button configuration
         JButton createGameButton = new JButton("Create Game");
         createGameButton.setFont(createFont(14f));
         createGameButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         createGameButton.setMaximumSize(new Dimension(400, 50));
 
+        // Add all components to the create game panel
         createGamePanel.add(Box.createRigidArea(new Dimension(0, 50)));
         createGamePanel.add(createGameLabel);
         createGamePanel.add(Box.createRigidArea(new Dimension(0, 10)));
@@ -188,6 +197,7 @@ public class Main {
         createGamePanel.add(createGameButton);
         createGamePanel.add(Box.createRigidArea(new Dimension(0, 50)));
 
+        // Action listerner for when the button is clicked, it will send a request to the server to create a new game
         createGameButton.addActionListener(_ -> {
             String gameName = gameNameField.getText();
             String dimension = gameDimension.getText();
@@ -214,39 +224,46 @@ public class Main {
                 errorLabel.setFont(createFont(14f));
                 JOptionPane.showMessageDialog(createGamePanel, errorLabel, "Error", JOptionPane.ERROR_MESSAGE);
             } else {
+                // Send request to server to create game
+                // Create a new client and connect to the server
                 try {
                     JFrame currentFrame = (JFrame) SwingUtilities.getWindowAncestor(createGamePanel);
                     stateHandler = new StateHandler(new Client(SERVER_ADDRESS, SERVER_PORT, currentFrame));
                     stateHandler.client.output.println("CREATE " + gameName + " " + dimension + " " + difficulty + " " + visibility + " " + gameID + " " + turnLength);
                 } catch (IOException ex) {
+                    // Handle error if the server is not reachable
                     JLabel errorLabel = new JLabel("Failed to connect to server: " + ex.getMessage());
                     errorLabel.setFont(createFont(14f));
                     JOptionPane.showMessageDialog(createGamePanel, errorLabel, "Connection Error", JOptionPane.ERROR_MESSAGE);
                     ex.printStackTrace();
                 }
 
-                // clear all frame components
+                // Clear all frame components
                 JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(createGamePanel);
                 frame.getContentPane().removeAll();
                 frame.repaint();
                 
-                // centered loading screen
+                // Create loading screen while waiting for players to join
+                // Sets the background image
                 JPanel loadingPanel = new BackgroundPanel();
                 loadingPanel.setLayout(new BoxLayout(loadingPanel, BoxLayout.Y_AXIS));
                 loadingPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
                 loadingPanel.setAlignmentY(Component.CENTER_ALIGNMENT);
 
+                // Set loading screen content panel with translucent background
                 JPanel contentPanel = new JPanel();
                 contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
                 contentPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
                 contentPanel.setMaximumSize(new Dimension(800, 600));
                 contentPanel.setBackground(new Color(75,75,75,220));
 
+                // Loading label configuration
                 JLabel loadingLabel = new JLabel("Waiting for players...");
                 loadingLabel.setFont(createFont(25f));
                 loadingLabel.setForeground(new Color(0, 0, 128));
                 loadingLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+                // Add empty space between title and content
                 contentPanel.add(Box.createRigidArea(new Dimension(0,100)));
                 contentPanel.add(loadingLabel);
                 contentPanel.add(Box.createRigidArea(new Dimension(0,75)));
@@ -275,7 +292,6 @@ public class Main {
                 // Copy button to easily copy and share Game ID
                 JButton copyID = new JButton("Copy");
                 copyID.setFont(createFont(14f));
-//                copyID.setAlignmentX(Component.CENTER_ALIGNMENT);
                 copyID.addActionListener(_ -> {
                     StringSelection ID = new StringSelection(IDLabel.getText().substring(9));
                     Clipboard cb = Toolkit.getDefaultToolkit().getSystemClipboard();
@@ -300,18 +316,21 @@ public class Main {
                 contentPanel.add(visibilityLabel);
                 contentPanel.add(Box.createRigidArea(new Dimension(0, 75)));
 
+                // Cancel button to leave the game
                 JButton cancelButton = new JButton("Cancel Game");
                 cancelButton.setFont(createFont(14f));
                 cancelButton.setAlignmentX(Component.CENTER_ALIGNMENT);
                 cancelButton.setMaximumSize(new Dimension(400, 100));
                 stateHandler.inGame = true;
 
+                // Action listener for the cancel button, it will disconnect from the server and return to the main menu
                 cancelButton.addActionListener(_ -> {
                     if (stateHandler.inGame) {
                         stateHandler.client.output.println("LEAVE");
                         stateHandler.disconnect();
                     }
 
+                    // Clear all frame components go back to main menu
                     JLabel cancelLabel = new JLabel("Game cancelled");
                     cancelLabel.setFont(createFont(14f));
                     JOptionPane.showMessageDialog(loadingPanel, cancelLabel, "Cancelled", JOptionPane.INFORMATION_MESSAGE);
@@ -334,6 +353,7 @@ public class Main {
         return createGamePanel;
     }
 
+    // Creates the join random game panel
     private static JPanel joinRandom() {
         JPanel joinRandomPanel = new JPanel();
         joinRandomPanel.setLayout(new BoxLayout(joinRandomPanel, BoxLayout.Y_AXIS));
@@ -341,6 +361,7 @@ public class Main {
         joinRandomPanel.setMaximumSize(new Dimension(400, 300));
         joinRandomPanel.setOpaque(false);
 
+        // Join random game label & button configuration
         JLabel joinRandomLabel = new JLabel("Join Random Game");
         joinRandomLabel.setFont(createFont(25f));
         joinRandomLabel.setForeground(Color.YELLOW);
@@ -355,13 +376,14 @@ public class Main {
         joinRandomPanel.add(Box.createRigidArea(new Dimension(0, 10)));
         joinRandomPanel.add(joinRandomButton);
 
+        // Action listener for the join random game button, sends a request to the server to join a random game
         joinRandomButton.addActionListener(_ -> {
-            // send request to server to join random game
             try {
                 JFrame currentFrame = (JFrame) SwingUtilities.getWindowAncestor(joinRandomPanel);
                 stateHandler = new StateHandler(new Client(SERVER_ADDRESS, SERVER_PORT, currentFrame));
                 stateHandler.client.output.println("JOIN_RANDOM");
             } catch (IOException ex) {
+                // Handle error if the server is not reachable
                 JLabel errorLabel = new JLabel("Failed to connect to server: " + ex.getMessage());
                 errorLabel.setFont(createFont(14f));
                 JOptionPane.showMessageDialog(joinRandomPanel, errorLabel, "Connection Error", JOptionPane.ERROR_MESSAGE);
@@ -372,6 +394,7 @@ public class Main {
         return joinRandomPanel;
     }
 
+    // Creates the join game by ID panel
     private static JPanel joinID() {
         JPanel joinIDPanel = new JPanel();
         joinIDPanel.setLayout(new BoxLayout(joinIDPanel, BoxLayout.Y_AXIS));
@@ -379,6 +402,7 @@ public class Main {
         joinIDPanel.setMaximumSize(new Dimension(400, 300));
         joinIDPanel.setOpaque(false);
 
+        // Join game by ID label, input field & button configuration
         JLabel joinIDLabel = new JLabel("Join Game by ID");
         joinIDLabel.setFont(createFont(25f));
         joinIDLabel.setForeground(new Color(50,50,255));
@@ -408,6 +432,7 @@ public class Main {
         joinIDPanel.add(Box.createRigidArea(new Dimension(0, 10)));
         joinIDPanel.add(joinIDButton);
 
+        // Action listener for the join game button, sends a request to the server to join a game by ID
         joinIDButton.addActionListener(_ -> {
             String gameID = gameIDField.getText();
 
@@ -417,11 +442,14 @@ public class Main {
                 errorLabel.setFont(createFont(14f));
                 JOptionPane.showMessageDialog(joinIDPanel, errorLabel, "Error", JOptionPane.ERROR_MESSAGE);
             } else {
+                // Send request to server to join game by ID
+                // Create a new client and connect to the server
                 try {
                     JFrame currentFrame = (JFrame) SwingUtilities.getWindowAncestor(joinIDPanel);
                     stateHandler = new StateHandler(new Client(SERVER_ADDRESS, SERVER_PORT, currentFrame));
                     stateHandler.client.output.println("JOIN " + gameID);
                 } catch (IOException ex) {
+                    // Handle error if the server is not reachable
                     JLabel errorLabel = new JLabel("Failed to connect to server: " + ex.getMessage());
                     errorLabel.setFont(createFont(14f));
                     JOptionPane.showMessageDialog(joinIDPanel, errorLabel, "Connection Error", JOptionPane.ERROR_MESSAGE);
@@ -433,6 +461,7 @@ public class Main {
         return joinIDPanel;
     }
 
+    // Creates the main menu frame and sets the background image
     private static JFrame createMenu(JPanel panel) {
         JFrame frame = new JFrame("MineSweeper Multiplayer");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -451,6 +480,7 @@ public class Main {
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setOpaque(true);
 
+        // Create the panel for the title bar and label
         JPanel titlePanel = new JPanel();
         titlePanel.setLayout(new BoxLayout(titlePanel, BoxLayout.Y_AXIS));
         titlePanel.setBackground(new Color(75,75,75,220));
@@ -469,18 +499,23 @@ public class Main {
         return frame;
     }
 
+    // Creates the main menu and adds the create game, join random game, and join game by ID panels
     protected static void createMenu() {
+        // Set up main frame with background image
         JPanel panel = new BackgroundPanel();
         JFrame frame = createMenu(panel);
 
+        // Create the main menu panels
         JPanel createGamePanel = createGame();
         JPanel joinRandomPanel = joinRandom();
         JPanel joinIDPanel = joinID();
 
+        // Set up the layout for the main menu
         JPanel mainPanel = new JPanel(new GridBagLayout());
         mainPanel.setOpaque(false);
         GridBagConstraints gbc = new GridBagConstraints();
 
+        // Set up the layout for the join game panels
         JPanel rightPanel = new JPanel();
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
         rightPanel.add(Box.createRigidArea(new Dimension(50, 100)));
@@ -491,7 +526,7 @@ public class Main {
 
         createGamePanel.setPreferredSize(new Dimension(500, 500));
         rightPanel.setPreferredSize(new Dimension(500, 500));
-
+        
         gbc.gridx = 0;
         gbc.weightx = 0.5;
         gbc.anchor = GridBagConstraints.EAST;
