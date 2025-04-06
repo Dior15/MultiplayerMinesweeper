@@ -557,8 +557,10 @@ public class Main {
             if (args.length == 1) {
                 SERVER_ADDRESS = args[0];
                 SERVER_PORT = Integer.parseInt(args[1]);
+            } else if (args.length == 2) {
+                SERVER_ADDRESS = args[0];
+                SERVER_PORT = Integer.parseInt(args[1]);
             }
-            
         } catch (Exception e) {
             e.printStackTrace();
         }

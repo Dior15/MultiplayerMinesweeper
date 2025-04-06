@@ -414,13 +414,13 @@ public class Server {
 
             while (true) {
                 ServerClient client = new ServerClient(serverSocket.accept(), clientID++);
+                System.out.println("Client " + client.getId() + " connected.");
 
                 // add client to client list
                 synchronized (clients) {
                     clients.add(client);
                 }
 
-                System.out.println("Client connected from " + client.getClientSocket().getRemoteSocketAddress() + " with ID: " + client.getId());
 
                 // start a new thread for each client
                 new ClientHandler(client.getClientSocket(), client.getId()).start();
