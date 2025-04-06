@@ -6,7 +6,6 @@ import java.awt.*;
 import javax.swing.*;
 import java.io.*;
 import java.awt.event.*;
-import org.example.Client.Main;
 
 public class Client {
     public int tileSize = 0;
@@ -51,6 +50,15 @@ public class Client {
       this.output = new PrintWriter(socket.getOutputStream(), true);
       this.previousFrame = previousFrame; // Store the reference
       startListeningForUpdates();
+    }
+
+    private void disconnect() {
+        try {
+            socket.close();
+            output.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     private void createGameBoard(int dimension, int turnLength, ArrayList<Integer[]> mineList, boolean canMove) {        // set up server connection
@@ -220,6 +228,8 @@ public class Client {
                     String[] commandArgs = message.split(" ")[1].split("_");
 
                     if (commandHeader.equals("ERR")) {
+                      System.out.println("Error: " + message.substring(4));
+
                       // send error message to the client
                       String errorMessage = message.substring(4);
                       System.out.println("Error: " + errorMessage);
@@ -228,6 +238,8 @@ public class Client {
                       errorPane.setMessage(errorLabel);
                       errorDialog = errorPane.createDialog(null, "Error!");
                       errorDialog.setVisible(true);
+                      this.disconnect();
+                      new Main().disconnectClient();
                       return;
                     }
 

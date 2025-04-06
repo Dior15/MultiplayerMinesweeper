@@ -63,6 +63,12 @@ public class Main {
         }
     }
 
+    public void disconnectClient() {
+        if (stateHandler != null && stateHandler.client != null) {
+            stateHandler = null;
+        }
+    }
+
     private static JPanel createGame() {
         JPanel createGamePanel = new JPanel();
         createGamePanel.setLayout(new BoxLayout(createGamePanel, BoxLayout.Y_AXIS));
@@ -271,7 +277,6 @@ public class Main {
                 copyID.setFont(createFont(14f));
 //                copyID.setAlignmentX(Component.CENTER_ALIGNMENT);
                 copyID.addActionListener(_ -> {
-                    
                     StringSelection ID = new StringSelection(IDLabel.getText().substring(9));
                     Clipboard cb = Toolkit.getDefaultToolkit().getSystemClipboard();
                     cb.setContents(ID, null);
@@ -299,10 +304,11 @@ public class Main {
                 cancelButton.setFont(createFont(14f));
                 cancelButton.setAlignmentX(Component.CENTER_ALIGNMENT);
                 cancelButton.setMaximumSize(new Dimension(400, 100));
+                stateHandler.inGame = true;
 
                 cancelButton.addActionListener(_ -> {
                     if (stateHandler.inGame) {
-                        stateHandler.client.output.println("LEAVE " + gameID);
+                        stateHandler.client.output.println("LEAVE");
                         stateHandler.disconnect();
                     }
 
