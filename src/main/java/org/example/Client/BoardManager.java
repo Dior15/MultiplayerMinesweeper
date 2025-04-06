@@ -8,10 +8,9 @@ import javax.swing.*;
 import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.io.Serializable;
 
 // generates the minesweeper board
-public class BoardManager implements Serializable {
+public class BoardManager {
     // inner class tile constructor of board of JButtons
     public class Tile extends JButton {
         protected int rowNumber;
@@ -55,7 +54,6 @@ public class BoardManager implements Serializable {
         }
     }
 
-    private static final long serialVersionUID = 1L;
     private final int rows;
     private final int cols;
     private boolean gameOver = false;
@@ -69,7 +67,6 @@ public class BoardManager implements Serializable {
     private int turnTimeRemaining;    // Current value of the turn timer's count down
     private TimerTick timerTick;    // Runnable object thread that acts as the timer countdown
     private int gameDuration = 0;   // Holds the time duration of the whole game
-
     private boolean winner = false;   // Flag for when somebody wins and end game code is run
 
     JPanel boardPanel = new JPanel();
@@ -136,6 +133,7 @@ public class BoardManager implements Serializable {
         Main.createMenu();
     }
 
+    // recursively check for mines around the selected tile
     private void checkMinesRecursive(int row, int col) {
       if (row < 0 || row >= rows || col < 0 || col >= cols) {
         return;
@@ -228,9 +226,6 @@ public class BoardManager implements Serializable {
                 }
             }
         }
-        // if (selectedTile.getIcon() == null && selectedTile.getText().equals("")) {
-        //   tilesClicked += 1;
-        // }
     }
 
     // checks tile clicked, updates all clients on game information and updates clients lives

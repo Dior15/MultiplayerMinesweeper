@@ -285,6 +285,9 @@ public class Client {
                         });
                     } else if (commandHeader.equals("GAMEOVER") && !this.boardManager.getGameOver()) {
                         System.out.println("Player " + commandArgs[0] + " LOST");
+
+                        gameStartUpMessage.dispose();
+
                         boardManager.toggleGameOver();
                         // boardManager.revealMines();
                         if (0 < this.lives && !winnerSeenResults) {    // This only appears for the player that won. Prevents the loser from seeing the winner dialogue. Loser dialogue is called in BoardManager.revealMines()

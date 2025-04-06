@@ -8,6 +8,11 @@ import java.util.ArrayList;
 import java.util.Random;
 import javax.swing.*;
 
+/*
+ * THIS IS A TEST FILE FOR THE MINESWEEPER GAME
+ * PURELY FOR TESTING GAME LOGIC
+*/
+
 public class Minesweeper {
     // tile constructor
     private class Tile extends JButton {
