@@ -2,10 +2,14 @@ package org.example.Client;
 
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
+import javax.tools.Tool;
 import java.awt.*;
+import java.awt.datatransfer.StringSelection;
 import java.io.File;
 import java.io.IOException;
 import java.util.UUID;
+import java.awt.Toolkit;
+import java.awt.datatransfer.Clipboard;
 
 public class Main {
     private static Font pixelFont;
@@ -257,8 +261,28 @@ public class Main {
                 visibilityLabel.setFont(pixelFont);
                 visibilityLabel.setForeground(Color.ORANGE);
                 visibilityLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+                
+                // Copy button to easily copy and share Game ID
+                JButton copyID = new JButton("Copy");
+                copyID.setFont(createFont(14f));
+//                copyID.setAlignmentX(Component.CENTER_ALIGNMENT);
+                copyID.addActionListener(_ -> {
+                    
+                    StringSelection ID = new StringSelection(IDLabel.getText().substring(9));
+                    Clipboard cb = Toolkit.getDefaultToolkit().getSystemClipboard();
+                    cb.setContents(ID, null);
+                    
+                });
+                
+                // Panel for ID display and ID copying button
+                JPanel IDPanel = new JPanel();
+                IDPanel.add(IDLabel);
+                IDPanel.add(Box.createRigidArea(new Dimension(50, 0)));
+                IDPanel.add(copyID);
+                IDPanel.setOpaque(false);
 
-                contentPanel.add(IDLabel);
+                // Add all game metrics to wait screen
+                contentPanel.add(IDPanel);
                 contentPanel.add(Box.createRigidArea(new Dimension(0, 50)));
                 contentPanel.add(nameLabel);
                 contentPanel.add(Box.createRigidArea(new Dimension(0, 50)));
