@@ -257,30 +257,13 @@ public class Server {
                 clientPosition++;
             }
 
-            // iterate through all clients and send message to specific client
-            for (ServerClient clientSocket : clients) {
-                int clientId = clientSocket.getId();
-
-                // check if in game
-                if (clientSocket.getCurrentGame() == null) {
-                    System.out.println("Client " + clientId + " is not in a game.");
-                    continue;
-                }     
-
-                // check if client is in the same game as the sender
-                if (!clientSocket.getCurrentGame().equals(clients.get(clientPosition).getCurrentGame())) {
-                    System.out.println("Client " + clientId + " is not in the same game as the sender.");
-                    continue;
-                }
-                
-                // check if client is not the sender
-                try {
-                    PrintWriter out = new PrintWriter(clientSocket.getClientSocket().getOutputStream(), true);
-                    out.println(message);
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-                
+            ServerClient clientSocket = clients.get(clientPosition); // get client socket
+            try {
+                PrintWriter out = new PrintWriter(clientSocket.getClientSocket().getOutputStream(), true);
+                out.println(message); // send message to client
+                out.flush();
+            } catch (IOException e) {
+                e.printStackTrace();
             }
         }        
     }
