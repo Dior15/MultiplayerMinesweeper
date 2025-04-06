@@ -18,10 +18,7 @@ Next, you need to clone Multiplayer Minesweeper repository onto your local machi
 git clone https://github.com/OntarioTech-CS-program/w25-csci2020u-finalproject-w25-team30.git 
 ```
 
-After opening up the repository on your IDE or terminal, there are 2 ways to go about running this:
-
-### Manual Run
-Navigate to the "Server" directory using the following relative path:
+After opening up the repository on your IDE or terminal, navigate to the "Server" directory using the following relative path:
 
 ```
 src/main/java/org.example/Server/Server.java
@@ -36,17 +33,6 @@ Afterwards, navigate to the "Client" directory using the following relative path
 ```
 
 Run the `Main.java` file, either directly through the IDE or through terminal commands.
-
-### README.md Run
-Assuming that you have this README.md open using an IDE such as IntelliJ or VSCode, you can click the following play buttons in sequence:
-
-`Server`
-
-`Player 1`
-
-`Player 2`
-
-You can then follow the instructions below to set up your game.
 
 ## How to set up a game
 
@@ -74,7 +60,7 @@ To join a game by ID, enter a game ID that your opponent sends you; the server w
 
 ## How to play
 The basic logic does not differ from other minesweeper games; thus the pertinent strategies can be found in any minesweeper tutorial,
-such as [this one](https://minesweepergame.com/strategy/how-to-play-minesweeper.php).
+such as **[this one](https://minesweepergame.com/strategy/how-to-play-minesweeper.php)**.
 
 The gameplay flow, however, is more competitive than usual; rather than racing the clock, you are racing your opponent. There are two
 ways to win:
@@ -85,3 +71,5 @@ ways to win:
 there is instead a life system; 3 bombs and the game ends. If the opponent clicks 3 bombs, the player wins by default.
 
 ## Video Demo
+A demo of the functionality can be seen **[here](https://drive.google.com/file/d/1pgq5D_vz82Il4CyYzJfekrAwiMcD2aSn/view?usp=sharing)**, 
+wherein all of the basic functions of the program are demonstrated:
