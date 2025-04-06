@@ -41,6 +41,9 @@ public class Client {
 
     JOptionPane startUpOptionPane = new JOptionPane();
     private JDialog gameStartUpMessage;
+
+    JOptionPane errorPane = new JOptionPane();
+    private JDialog errorDialog;
     
     public Client(String SERVER_ADDRESS, int SERVER_PORT, JFrame previousFrame) throws IOException {  
       System.out.println("Client created with address: " + SERVER_ADDRESS + " and port: " + SERVER_PORT);
@@ -56,7 +59,7 @@ public class Client {
             previousFrame.dispose();
         }
       
-        this.boardManager = new BoardManager(resizedFlag, resizedMine, dimension, turnLength);
+        this.boardManager = new BoardManager(resizedFlag, resizedMine, dimension, turnLength, frame);
         this.boardManager.setMines(mineList);
         this.boardPanel = boardManager.getBoardPanel();
 
@@ -220,9 +223,11 @@ public class Client {
                       // send error message to the client
                       String errorMessage = message.substring(4);
                       System.out.println("Error: " + errorMessage);
-                      JLabel errorLabel = new JLabel("<html>" + errorMessage + "</html>");
+                      JLabel errorLabel = new JLabel(errorMessage);
                       errorLabel.setFont(Main.createFont(14f));
-                      JOptionPane.showMessageDialog(panel, errorLabel, "Error", JOptionPane.ERROR_MESSAGE);
+                      errorPane.setMessage(errorLabel);
+                      errorDialog = errorPane.createDialog(null, "Error!");
+                      errorDialog.setVisible(true);
                       return;
                     }
 
@@ -273,10 +278,9 @@ public class Client {
                         if (0 < this.lives && !winnerSeenResults) {    // This only appears for the player that won. Prevents the loser from seeing the winner dialogue. Loser dialogue is called in BoardManager.revealMines()
                           JLabel resultsLabel = new JLabel("<html>You Won!!<br><br>Opponent Has No Lives Remaining<br><br>Game Duration: " + commandArgs[0] + " seconds<br><br>Tiles Cleared: " + this.boardManager.getTilesClicked() + "</html>");
                           this.boardManager.styleResults(resultsLabel);
-                          SwingUtilities.invokeLater(() -> {
-                            JOptionPane.showMessageDialog(panel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);
-                          });
+                          JOptionPane.showMessageDialog(panel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);
                           this.winnerSeenResults = true;
+                          returnToMainMenu();
                         }
                     } else if (commandHeader.equals("PLAYERWON")) {
                       if (!boardManager.getGameOver()) {    // Prevents the winner from having this run, only the loser
@@ -284,9 +288,7 @@ public class Client {
                           if (!Client.this.boardManager.getWinner()) {    // Displays a loser message if the other player won, and this player is the loser
                             JLabel resultsLabel = new JLabel("<html>You Lost!!<br><br>Opponent Cleared All Mines<br><br>Game Duration: " + commandArgs[0] + " seconds<br><br>Tiles Cleared: " + this.boardManager.getTilesClicked() + "</html>");
                             this.boardManager.styleResults(resultsLabel);
-                            SwingUtilities.invokeLater(() -> {
-                              JOptionPane.showMessageDialog(panel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);
-                            });
+                            JOptionPane.showMessageDialog(panel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);
                             this.winnerSeenResults = true;
                             returnToMainMenu();
                           }
