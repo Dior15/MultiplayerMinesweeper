@@ -182,7 +182,9 @@ public class Server {
 
             for (ServerClient clientSocket : clients) {
                 int clientId = clientSocket.getId();
-                if (!clients.get(clientId).getCurrentGame().equals(clients.get(sentFromID).getCurrentGame())) {
+
+                if (clients.get(clientId).getCurrentGame() == null || 
+                    !clients.get(clientId).getCurrentGame().equals(clients.get(sentFromID).getCurrentGame())) {
                     continue; 
                 }
                 
@@ -215,6 +217,16 @@ public class Server {
             for (ServerClient clientSocket : clients) {
                 if (clientSocket.getId() == sendToId) {
                     try {
+                        if (sendToId < 0 || sendToId >= clients.size() || clients.get(sendToId) == null) {
+                            System.out.println("Client " + sendToId + " not found or index out of bounds.");
+                            return;
+                        }
+
+                        if (clients.get(sendToId).getCurrentGame() == null) {
+                            System.out.println("Client " + sendToId + " is not in a game.");
+                            return;
+                        }
+
                         PrintWriter out = new PrintWriter(clientSocket.getClientSocket().getOutputStream(), true);
                         out.println(message);
                     } catch (IOException e) {
@@ -237,6 +249,14 @@ public class Server {
                 }
             }
             System.out.println("No available games. Please create a new game.");
+            PrintWriter out = null;
+            try {
+                out = new PrintWriter(clients.get(id).getClientSocket().getOutputStream(), true);
+                out.println("ERR No available games. Please create a new game.");
+                out.flush();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
         }
     }
 
@@ -250,7 +270,16 @@ public class Server {
                     return;
                 }
             }
+
             System.out.println("Game not found. Please create a new game.");
+            PrintWriter out = null;
+            try {
+                out = new PrintWriter(clients.get(id).getClientSocket().getOutputStream(), true);
+                out.println("ERR Game with ID \"" + gameID + "\" not found. Please check the code and try again.");
+                out.flush();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
         }
     }
 

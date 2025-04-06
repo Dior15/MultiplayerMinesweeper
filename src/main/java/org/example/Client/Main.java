@@ -7,6 +7,7 @@ import java.awt.*;
 import java.awt.datatransfer.StringSelection;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.util.UUID;
 import java.awt.Toolkit;
 import java.awt.datatransfer.Clipboard;

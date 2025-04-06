@@ -144,6 +144,7 @@ public class BoardManager implements Serializable {
       tile.setBorder(BorderFactory.createLineBorder(Color.GRAY));
       tile.setText("0");
       tile.setForeground(new Color(224, 224, 224)); // Sets color to match background, feel free to change if you wanna see the 0
+      tilesClicked++; // Increment tiles clicked when a tile is revealed
 
       int mineCount = 0;
 
@@ -159,7 +160,7 @@ public class BoardManager implements Serializable {
 
       if (mineCount > 0) {
           tile.setText(Integer.toString(mineCount));
-          switch (mineCount) {
+            switch (mineCount) {
               case 1 -> tile.setForeground(Color.BLUE);
               case 2 -> tile.setForeground(new Color(0, 128, 0)); // green
               case 3 -> tile.setForeground(Color.RED);
@@ -168,11 +169,12 @@ public class BoardManager implements Serializable {
               case 6 -> tile.setForeground(new Color(64, 224, 208)); // turquoise
               case 7 -> tile.setForeground(Color.BLACK);
               case 8 -> tile.setForeground(Color.DARK_GRAY);
-          }
+            }
       } else {
           for (int i = row - 1; i <= row + 1; i++) {
               for (int j = col - 1; j <= col + 1; j++) {
                   checkMinesRecursive(i, j);
+                  
               }
           }
       }
@@ -190,9 +192,7 @@ public class BoardManager implements Serializable {
         JLabel resultsLabel = new JLabel("<html>You Won!!<br><br>Cleared All Mines<br><br>Game Duration: " + this.getGameDuration() + " seconds<br><br>Tiles Cleared: " + this.tilesClicked + "</html>");
         this.styleResults(resultsLabel);
         JOptionPane.showMessageDialog(boardPanel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);
-      } else {
-        tilesClicked += 1;   // Incrementing the number of tiles cleared
-      }
+      } 
     }
 
     // ensure first click is safe
@@ -259,6 +259,8 @@ public class BoardManager implements Serializable {
                 
             } else {
               revealTiles(tile.getRow(), tile.getCol(), output); // check for mines around the selected tile
+
+              System.out.println("Tiles Cleared: " + this.tilesClicked);
             }
         }
         return firstClick;  
