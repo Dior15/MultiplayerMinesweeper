@@ -252,27 +252,46 @@ public class Server {
                 return;
             }
 
-            // iterate through all clients and send message to the specific client
+            int clientPosition = 0;
+            for (ServerClient client : clients) {
+                if (client.getId() == sendToId) {
+                    break;
+                }
+
+                clientPosition++;
+            }
+
+            // iterate through all clients and send message to all except the sender
             for (ServerClient clientSocket : clients) {
-                if (clientSocket.getId() == sendToId) {
+                int clientId = clientSocket.getId();
+
+                System.out.println("1");
+
+
+                System.out.println("2");
+                // check if in game
+                if (clientSocket.getCurrentGame() == null) {
+                    System.out.println("Client " + clientId + " is not in a game.");
+                    continue;
+                }     
+
+                System.out.println("3");
+                // check if client is in the same game as the sender
+                if (!clientSocket.getCurrentGame().equals(clients.get(clientPosition).getCurrentGame())) {
+                    System.out.println("Client " + clientId + " is not in the same game as the sender.");
+                    continue;
+                }
+                
+                System.out.println("4");
+                // check if client is not the sender
                     try {
-                        if (sendToId < 0 || sendToId >= clients.size() || clients.get(sendToId) == null) {
-                            System.out.println("Client " + sendToId + " not found or index out of bounds.");
-                            return;
-                        }
-
-                        if (clients.get(sendToId).getCurrentGame() == null) {
-                            System.out.println("Client " + sendToId + " is not in a game.");
-                            return;
-                        }
-
+                        System.out.println("Sending message to client " + clientId + ": " + message);
                         PrintWriter out = new PrintWriter(clientSocket.getClientSocket().getOutputStream(), true);
                         out.println(message);
                     } catch (IOException e) {
                         e.printStackTrace();
                     }
-                    break;
-                }
+                
             }
         }        
     }
