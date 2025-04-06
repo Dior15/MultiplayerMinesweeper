@@ -216,6 +216,16 @@ public class Client {
                     String commandHeader = message.split(" ")[0];
                     String[] commandArgs = message.split(" ")[1].split("_");
 
+                    if (commandHeader.equals("ERR")) {
+                      // send error message to the client
+                      String errorMessage = message.substring(4);
+                      System.out.println("Error: " + errorMessage);
+                      JLabel errorLabel = new JLabel("<html>" + errorMessage + "</html>");
+                      errorLabel.setFont(Main.createFont(14f));
+                      JOptionPane.showMessageDialog(panel, errorLabel, "Error", JOptionPane.ERROR_MESSAGE);
+                      return;
+                    }
+
                     if (commandHeader.equals("GAME_BOARD")) {
                       String minePlacement = serverInput.readLine();
                       ArrayList<Integer[]> mineList = new ArrayList<>(); 
