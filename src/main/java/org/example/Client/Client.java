@@ -41,6 +41,9 @@ public class Client {
 
     JOptionPane startUpOptionPane = new JOptionPane();
     private JDialog gameStartUpMessage;
+
+    JOptionPane errorPane = new JOptionPane();
+    private JDialog errorDialog;
     
     public Client(String SERVER_ADDRESS, int SERVER_PORT, JFrame previousFrame) throws IOException {  
       System.out.println("Client created with address: " + SERVER_ADDRESS + " and port: " + SERVER_PORT);
@@ -220,9 +223,11 @@ public class Client {
                       // send error message to the client
                       String errorMessage = message.substring(4);
                       System.out.println("Error: " + errorMessage);
-                      JLabel errorLabel = new JLabel("<html>" + errorMessage + "</html>");
+                      JLabel errorLabel = new JLabel(errorMessage);
                       errorLabel.setFont(Main.createFont(14f));
-                      JOptionPane.showMessageDialog(panel, errorLabel, "Error", JOptionPane.ERROR_MESSAGE);
+                      errorPane.setMessage(errorLabel);
+                      errorDialog = errorPane.createDialog(null, "Error!");
+                      errorDialog.setVisible(true);
                       return;
                     }
 
