@@ -60,6 +60,7 @@ public class ClientHandler extends Thread {
 
                 // Sends to clients game is over when a player has lost
                 if (commandHeader.equals("GAMEOVER")) {
+                    System.out.println("ENDEDDDDDDDDDDDDDDDDDDD");
                     Server.broadcast(commandHeader + " " + command.split(" ")[1] + " " + id);
                 }
 
@@ -70,6 +71,7 @@ public class ClientHandler extends Thread {
 
                 // leave game
                 if (commandHeader.equals("LEAVE")) {
+                    System.out.println("Client " + id + " left the game.");
                     Server.leaveGame(id);
                 }
             }

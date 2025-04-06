@@ -53,6 +53,15 @@ public class Client {
       startListeningForUpdates();
     }
 
+    private void disconnect() {
+        try {
+            socket.close();
+            output.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
     private void createGameBoard(int dimension, int turnLength, ArrayList<Integer[]> mineList, boolean canMove) {        // set up server connection
         // Dispose of the previous frame if it exists
         if (previousFrame != null) {
@@ -220,6 +229,8 @@ public class Client {
                     String[] commandArgs = message.split(" ")[1].split("_");
 
                     if (commandHeader.equals("ERR")) {
+                      System.out.println("Error: " + message.substring(4));
+
                       // send error message to the client
                       String errorMessage = message.substring(4);
                       System.out.println("Error: " + errorMessage);
@@ -228,6 +239,8 @@ public class Client {
                       errorPane.setMessage(errorLabel);
                       errorDialog = errorPane.createDialog(null, "Error!");
                       errorDialog.setVisible(true);
+                      this.disconnect();
+                      new Main().disconnectClient();
                       return;
                     }
 
