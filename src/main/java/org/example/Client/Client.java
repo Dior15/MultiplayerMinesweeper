@@ -256,7 +256,7 @@ public class Client {
                         SwingUtilities.invokeLater(() -> {
                             livesLabel.setText("Lives: " + Client.this.lives);
                         });
-                    } else if (commandHeader.equals("GAMEOVER")) {
+                    } else if (commandHeader.equals("GAMEOVER") && !this.boardManager.getGameOver()) {
                         System.out.println("Player " + commandArgs[0] + " LOST");
                         boardManager.toggleGameOver();
                         // boardManager.revealMines();
