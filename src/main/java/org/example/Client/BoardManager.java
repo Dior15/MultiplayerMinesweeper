@@ -74,7 +74,9 @@ public class BoardManager implements Serializable {
 
     JPanel boardPanel = new JPanel();
 
-    public BoardManager(ImageIcon resizedFlag, ImageIcon resizedMine, int dimension, int turnLength) {
+    private JFrame frame;
+
+    public BoardManager(ImageIcon resizedFlag, ImageIcon resizedMine, int dimension, int turnLength, JFrame frame) {
         this.resizedMine = resizedMine;
         this.resizedFlag = resizedFlag;
         this.tilesClicked = 0;   
@@ -85,6 +87,8 @@ public class BoardManager implements Serializable {
 
         this.turnDuration = turnLength;
         this.turnTimeRemaining = this.turnDuration; 
+
+        this.frame = frame;
         
         boardPanel.setLayout(new GridLayout(rows, cols));
         // Sets default metal look for game board
@@ -128,6 +132,8 @@ public class BoardManager implements Serializable {
         JOptionPane.showMessageDialog(boardPanel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);   // Results screen for the loser
       
         this.turnTimeRemaining = 0;
+        frame.dispose();
+        Main.createMenu();
     }
 
     private void checkMinesRecursive(int row, int col) {
@@ -192,6 +198,8 @@ public class BoardManager implements Serializable {
         JLabel resultsLabel = new JLabel("<html>You Won!!<br><br>Cleared All Mines<br><br>Game Duration: " + this.getGameDuration() + " seconds<br><br>Tiles Cleared: " + this.tilesClicked + "</html>");
         this.styleResults(resultsLabel);
         JOptionPane.showMessageDialog(boardPanel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);
+        frame.dispose();
+        Main.createMenu();
       } 
     }
 
