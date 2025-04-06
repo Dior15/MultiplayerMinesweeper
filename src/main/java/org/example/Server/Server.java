@@ -7,6 +7,11 @@ import java.util.List;
 import java.util.Random;
 
 public class Server {
+    private static int PORT = 5000;
+    private static int maxClients = 2; // max clients per game
+    private static List<ServerClient> clients = new ArrayList<>();
+    private static ArrayList<Game> games = new ArrayList<>(); 
+
     // inner class for storing server clients information
     private static class ServerClient {
         private Socket clientSocket;
@@ -50,18 +55,19 @@ public class Server {
             this.gameID = gameID;
             this.name = name;
             this.dimension = dimension;
-            this.mineList = this.generateMines(difficulty, dimension);
             this.difficulty = difficulty;
+            this.mineList = this.generateMines(this.difficulty, this.dimension); // generate new mine list 
             this.publicGame = publicGame;
             this.turnLength = turnLength;
         }
 
-        // checks for if max clients are in game
+        // add player to ganme
         public void addPlayer(int id) {
+            // check if game is full
             if (players.size() < maxClients) {
-                System.out.println("Adding client " + id + " to game " + name);
                 int playerPosition = 0;
 
+                // find player position in client list
                 for (ServerClient client : clients) {
                     if (client.getId() == id) {
                         break;
@@ -72,16 +78,14 @@ public class Server {
 
                 players.add(clients.get(playerPosition)); // add client to game
                 clients.get(playerPosition).setCurrentGame(this.gameID); // set current game for client
-                System.out.println("PLAYERS: " + players);
-
                 System.out.println("Client " + id + " joined game " + name);
             } else {
                 System.out.println("Game is full. Please create a new game.");
             }
 
+            // checks if 
             if (this.players.size() == maxClients) {
                 System.out.println("New game created: " + name + " with " + maxClients + " players. With ID: " + gameID);
-                generateMines(this.difficulty, this.dimension);
                 
                 // send board to all clients
                 synchronized (clients) {
@@ -89,11 +93,8 @@ public class Server {
                     Random random = new Random();
                     int firstMove = random.nextInt(maxClients);
 
-                    System.out.println("Client " + players.get(firstMove).getId() + " gets the first move.");
-
                     // send game information to all clients in game
                     Iterator<ServerClient> iterator = players.iterator();
-
                     while (iterator.hasNext()) {
                         int i = players.indexOf(iterator.next());
 
@@ -123,13 +124,13 @@ public class Server {
             }
         }
 
-        // generate 
+        // generate mine list
         private String generateMines(String difficulty, int dimension) {
             StringBuilder mineString = new StringBuilder();
             Random random = new Random();
             int rows = dimension;
             int cols = dimension;
-            double density = 0.4;
+            double density = 0.3;
 
             switch(difficulty) {
                 case "Easy":
@@ -137,15 +138,15 @@ public class Server {
                     break;
 
                 case "Medium":
-                    density = 0.4; // 40% density for medium
+                    density = 0.3; // 30% density for medium
                     break;
 
                 case "Hard":
-                    density = 0.6; // 60% density for hard
+                    density = 0.4; // 40% density for hard
                     break;
 
                 default:
-                    density = 0.4; // default to medium if invalid difficulty
+                    density = 0.3; // default to medium if invalid difficulty
                     break;
             }
 
@@ -164,12 +165,6 @@ public class Server {
             return mineString.toString();
         }
     }
-
-    private static int PORT = 5000;
-    private static int maxClients = 2; // max clients per game
-    private static List<ServerClient> clients = new ArrayList<>();
-    private static ArrayList<Game> games = new ArrayList<>(); 
-
     // gracefully removes client from list
     public static void removeClient(int id) {
         synchronized (clients) {
@@ -253,6 +248,7 @@ public class Server {
             }
 
             int clientPosition = 0;
+            // find client position in client list
             for (ServerClient client : clients) {
                 if (client.getId() == sendToId) {
                     break;
@@ -261,36 +257,29 @@ public class Server {
                 clientPosition++;
             }
 
-            // iterate through all clients and send message to all except the sender
+            // iterate through all clients and send message to specific client
             for (ServerClient clientSocket : clients) {
                 int clientId = clientSocket.getId();
 
-                System.out.println("1");
-
-
-                System.out.println("2");
                 // check if in game
                 if (clientSocket.getCurrentGame() == null) {
                     System.out.println("Client " + clientId + " is not in a game.");
                     continue;
                 }     
 
-                System.out.println("3");
                 // check if client is in the same game as the sender
                 if (!clientSocket.getCurrentGame().equals(clients.get(clientPosition).getCurrentGame())) {
                     System.out.println("Client " + clientId + " is not in the same game as the sender.");
                     continue;
                 }
                 
-                System.out.println("4");
                 // check if client is not the sender
-                    try {
-                        System.out.println("Sending message to client " + clientId + ": " + message);
-                        PrintWriter out = new PrintWriter(clientSocket.getClientSocket().getOutputStream(), true);
-                        out.println(message);
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
+                try {
+                    PrintWriter out = new PrintWriter(clientSocket.getClientSocket().getOutputStream(), true);
+                    out.println(message);
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
                 
             }
         }        
@@ -298,8 +287,6 @@ public class Server {
 
     // join random game
     public static void joinRandomGame(int id) {
-        System.out.println(id);
-
         synchronized (clients) {
             for (Game game : games) {
                 if (game.players.size() < maxClients && game.publicGame) {
@@ -308,7 +295,7 @@ public class Server {
                     return;
                 }
             }
-            System.out.println("No available games. Please create a new game.");
+
             PrintWriter out = null;
             try {
                 for (ServerClient client : clients) {
@@ -329,6 +316,8 @@ public class Server {
     // join game by ID
     public static void joinGameByID(String gameID, int id) {
         synchronized (clients) {
+
+            // iterate through all games and check if gameID exists, add player if found
             for (Game game : games) {
                 if (game.gameID.equals(gameID)) {
                     game.addPlayer(id);
@@ -337,7 +326,6 @@ public class Server {
                 }
             }
 
-            System.out.println("Game not found. Please create a new game.");
             PrintWriter out = null;
             try {
                 for (ServerClient client : clients) {
@@ -392,15 +380,18 @@ public class Server {
     public static void leaveGame(int id) {
         synchronized (clients) {
             Iterator<Game> iterator = games.iterator();
+
+            // iterate through all games and remove client from game
             while (iterator.hasNext()) {
                 Game game = iterator.next();
                 Iterator<ServerClient> playerIterator = game.players.iterator();
+
+                // iterate through all players in game and remove client from game
                 while (playerIterator.hasNext()) {
                     ServerClient player = playerIterator.next();
                     if (player.getId() == id) {
                         playerIterator.remove(); // safely remove player using iterator
                         removeClient(id); // remove client from client list
-                        System.out.println("Client " + id + " left game " + game.name);
 
                         // Notify all players in the game that it has ended
                         for (ServerClient clientSocket : game.players) {
@@ -430,10 +421,6 @@ public class Server {
                 }
 
                 System.out.println("Client connected from " + client.getClientSocket().getRemoteSocketAddress() + " with ID: " + client.getId());
-
-                for (ServerClient c : clients) {
-                    System.out.println("->>>>>>>>>>>>>>>>>>> ID: " + c.getId() + " from " + c.getClientSocket().getRemoteSocketAddress());
-                }
 
                 // start a new thread for each client
                 new ClientHandler(client.getClientSocket(), client.getId()).start();

@@ -6,7 +6,6 @@ import java.awt.*;
 import javax.swing.*;
 import java.io.*;
 import java.awt.event.*;
-import org.example.Client.Main;
 
 public class Client {
     public int tileSize = 0;

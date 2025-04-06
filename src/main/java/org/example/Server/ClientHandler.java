@@ -13,7 +13,7 @@ public class ClientHandler extends Thread {
         this.id = id;
     }
 
-    // listen for commands sent from clients (eg. COORD updates)
+    // listen for commands sent
     @Override
     public void run() {
          try (
@@ -28,15 +28,18 @@ public class ClientHandler extends Thread {
                 }
                 String commandHeader = command.split(" ")[0];
                 
+                // Join a random game
                 if (commandHeader.equals("JOIN_RANDOM")) {
                     Server.joinRandomGame(id);
                 }
 
+                // Join a game by ID
                 if (commandHeader.equals("JOIN")) {
                     String gameID = command.split(" ")[1];
                     Server.joinGameByID(gameID, id);
                 }
 
+                // Create a new game
                 if (commandHeader.equals("CREATE")) {
                     String name = command.split(" ")[1];
                     int dimension = Integer.parseInt(command.split(" ")[2]);
@@ -60,7 +63,6 @@ public class ClientHandler extends Thread {
 
                 // Sends to clients game is over when a player has lost
                 if (commandHeader.equals("GAMEOVER")) {
-                    System.out.println("ENDEDDDDDDDDDDDDDDDDDDD");
                     Server.broadcast(commandHeader + " " + command.split(" ")[1] + " " + id);
                 }
 
