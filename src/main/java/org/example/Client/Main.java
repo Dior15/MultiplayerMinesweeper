@@ -82,6 +82,7 @@ public class Main {
         gameNameField.setAlignmentX(Component.CENTER_ALIGNMENT);
         gameNameField.setOpaque(true);
         gameNameField.setBackground(new Color(85, 85, 85));
+        gameNameField.setCaretColor(Color.WHITE);
         TitledBorder gameNameBorder = BorderFactory.createTitledBorder("Game Name");
         gameNameBorder.setTitleFont(createFont(13f));
         gameNameBorder.setTitleColor(Color.WHITE);
@@ -94,6 +95,7 @@ public class Main {
         gameDimension.setAlignmentX(Component.CENTER_ALIGNMENT);
         gameDimension.setOpaque(true);
         gameDimension.setBackground(new Color(85, 85, 85));
+        gameDimension.setCaretColor(Color.WHITE);
         TitledBorder gameDimBorder = BorderFactory.createTitledBorder("Game Dimension (from 10-20)");
         gameDimBorder.setTitleFont(createFont(13f));
         gameDimBorder.setTitleColor(Color.WHITE);
@@ -106,6 +108,7 @@ public class Main {
         gameTurnLength.setAlignmentX(Component.CENTER_ALIGNMENT);
         gameTurnLength.setOpaque(true);
         gameTurnLength.setBackground(new Color(85, 85, 85));
+        gameTurnLength.setCaretColor(Color.WHITE);
         TitledBorder gameTurnBorder = BorderFactory.createTitledBorder("Turn Length (0 for Unlimited)");
         gameTurnBorder.setTitleFont(createFont(13f));
         gameTurnBorder.setTitleColor(Color.WHITE);
@@ -382,6 +385,7 @@ public class Main {
         gameIDField.setAlignmentX(Component.CENTER_ALIGNMENT);
         gameIDField.setOpaque(true);
         gameIDField.setBackground(new Color(85, 85, 85));
+        gameIDField.setCaretColor(Color.WHITE);
         TitledBorder border = BorderFactory.createTitledBorder("Game ID");
         border.setTitleFont(pixelFont.deriveFont(13f));
         border.setTitleColor(Color.WHITE);
