@@ -2,12 +2,10 @@ package org.example.Client;
 
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
-import javax.tools.Tool;
 import java.awt.*;
 import java.awt.datatransfer.StringSelection;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.util.UUID;
 import java.awt.Toolkit;
 import java.awt.datatransfer.Clipboard;
@@ -44,6 +42,7 @@ public class Main {
         return new Font("Arial", Font.PLAIN, (int)size); // if ttf not found, return Arial font
     }
 
+    // Load background image
     static {
         try {
             backgroundImg = new ImageIcon("src/main/resources/Background.png").getImage();
@@ -63,6 +62,7 @@ public class Main {
         }
     }
 
+    // Disconnect client and set stateHandler to null
     public void disconnectClient() {
         if (stateHandler != null && stateHandler.client != null) {
             stateHandler = null;
