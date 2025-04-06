@@ -220,9 +220,9 @@ public class BoardManager implements Serializable {
                 }
             }
         }
-        if (selectedTile.getIcon() == null && selectedTile.getText().equals("")) {
-          tilesClicked += 1;
-        }
+        // if (selectedTile.getIcon() == null && selectedTile.getText().equals("")) {
+        //   tilesClicked += 1;
+        // }
     }
 
     // checks tile clicked, updates all clients on game information and updates clients lives
