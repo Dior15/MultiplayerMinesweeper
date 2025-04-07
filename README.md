@@ -54,32 +54,43 @@ You need to fill out
 - Game Visibility (Public, Private)
 
 We added error handling to ensure all parameters are filled in properly, shown below:
+
 ![Error Handling](/images/error.png)
 
 ### Join Random Game
 To join any game on the network, by random, simply click `Join Random Game`. You will be automatically connected to any public game on the network for ease when joining games. We also added error handling here, just to show incase there are no active queued games:
+
 ![Error Handling, No Games](/images/errorgames.png)
 
 ### Join Game by ID
 To join a game by ID, first you must get a ID from a created game.
 You can find this ID from the client who created the game:
+
 ![Game ID](/images/gameid.png)
+
 Simply copy this ID, give it to the other person you wish to play with, and fill in the field for joining by ID:
+
 ![Game Join by ID](/images/gamejoinid.png)
 
 ### The board
 Once a game has 2 players, the game will automatically start. A gameboard will be generated and given to both clients.
+
 ![Game Board](/images/gameboard.png)
+
 One client will be given the first move. this ensures the same board is generated for both clients, for a fair game between users. Then, a count down for 3 seconds will begin for both players to get ready to solve.
+
 ![Game First Click](/images/firstclick.png)
+
 Now, both players must solve the board as fast as they can to defeat the other player. Players are given 3 lives, and a time (depending on what the game creater chose) to make a move within. For example, if the Move Time was 10 seconds, each client must make a move every 10 seconds to not lose a life. If a player loses all 3 lives, the other client wins. If a player solves the board before the other client, the player wins.
 Players are able to left-click to reveal tiles, and right-click to place flags on the board to mark potential mines. To learn how to play minesweeper, you can find a tutorial [here](https://minesweepergame.com/strategy/how-to-play-minesweeper.php).
 
 At the end of the game, a menu will pop up with game information to tell each user who won and loss:
+
 ![Game Result](/images/loser.png)
 
 ### Server Side Logic
 The server logic in our Java program is designed to efficiently support concurrent execution of many games across a local area network (LAN). It offers seamless user connections, allowing players to join or disconnect from games without disrupting the process. The server handles player pairing,  game state synchronization, and real-time interaction between the players. With robust event handling of events like player disconnection or random errors, it makes sure that the game runs smoothly even during active sessions running concurrently. It is optimized to provide a responsive and stable gaming experience for all users.
+
 ![Server Logic](/images/server.png)
 
 ## Video Demonstration
