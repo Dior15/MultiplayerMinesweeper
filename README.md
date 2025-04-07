@@ -15,7 +15,6 @@ Clone the repository onto your local machine, you can do this by running:
 git clone https://github.com/OntarioTech-CS-program/w25-csci2020u-finalproject-w25-team30.git 
 ```
 
-### Step 3
 Navigate to this directory in your IDE of choice, we recommend IntelliJ, but anything works. Then, you need to first begin the server to communicate between multiple clients. You can do this by navigating to: 
 ```
 src/main/java/org.example/Server/Server.java
