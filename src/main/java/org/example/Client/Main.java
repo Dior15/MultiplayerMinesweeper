@@ -32,7 +32,8 @@ public class Main {
         }
     }
 
-    protected static Font createFont(float size) {
+    // Used to create a font object that can be applied to various elements of the UI
+    protected static Font createFont(float size) { 
         try { // Create pixelFont from ttf in resources directory
             pixelFont = Font.createFont(Font.TRUETYPE_FONT, new File("src/main/resources/PressStart2P-Regular.ttf")).deriveFont(size);
             return pixelFont;
@@ -150,6 +151,7 @@ public class Main {
             }
         });
 
+        // Dropdown boxes for game visibility (Public or Private games)
         JComboBox<String> gameVisibility = new JComboBox<>();
         gameVisibility.addItem("Public");
         gameVisibility.addItem("Private");
@@ -208,18 +210,22 @@ public class Main {
 
             // error handling
             if (gameName.isEmpty() || dimension.isEmpty() || turnLength.isEmpty()) {
+                // Player has blank fields when trying to create a lobby/game
                 JLabel errorLabel = new JLabel("Please fill out all fields");
                 errorLabel.setFont(createFont(14f));
                 JOptionPane.showMessageDialog(createGamePanel, errorLabel, "Error", JOptionPane.ERROR_MESSAGE);
             } else if (!dimension.matches("[0-9]+")) {
+                // Player has not input an integer for the dimension of the game board
                 JLabel errorLabel = new JLabel("Please enter a valid dimension (Integer)");
                 errorLabel.setFont(createFont(14f));
                 JOptionPane.showMessageDialog(createGamePanel, errorLabel, "Error", JOptionPane.ERROR_MESSAGE);
             } else if (Integer.parseInt(dimension) < 10 || Integer.parseInt(dimension) > 20) {
+                // Player has input an integer beyond the range allowed for the game boardd
                 JLabel errorLabel = new JLabel("Please enter a dimension greater than 10 and less than 20");
                 errorLabel.setFont(createFont(14f));
                 JOptionPane.showMessageDialog(createGamePanel, errorLabel, "Error", JOptionPane.ERROR_MESSAGE);
-            } else if (!turnLength.matches("0|[1-9][0-9]*")) {   // Checking if the value is an integer 0 or greater
+            } else if (!turnLength.matches("0|[1-9][0-9]*")) {   
+                // Checking if the value is an integer 0 or greater
                 JLabel errorLabel = new JLabel("Please enter a valid turn length (Any positive whole number)");
                 errorLabel.setFont(createFont(14f));
                 JOptionPane.showMessageDialog(createGamePanel, errorLabel, "Error", JOptionPane.ERROR_MESSAGE);

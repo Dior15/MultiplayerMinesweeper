@@ -9,7 +9,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
 
-// generates the minesweeper board
+// generates and manages the minesweeper board and some associated game metrics
 public class BoardManager {
     // inner class tile constructor of board of JButtons
     public class Tile extends JButton {
@@ -54,23 +54,22 @@ public class BoardManager {
         }
     }
 
-    private final int rows;
-    private final int cols;
-    private boolean gameOver = false;
-    private int tilesClicked = 0;
-    private Tile[][] board;
-    private ArrayList<Tile> mineList;
-    private ImageIcon resizedMine;
-    private ImageIcon resizedFlag;
+    private final int rows;             // Number of rows the board has
+    private final int cols;             // Number of columns the board has
+    private boolean gameOver = false;   // Whether or not the game has been ended by a player
+    private int tilesClicked = 0;       // The number of tiles that a player has successfully cleared from the board
+    private Tile[][] board;             // Matrix that holds the tile objects that represent the board
+    private ArrayList<Tile> mineList;   // List of tile objects that contain mines
+    private ImageIcon resizedMine;      // Mine icon used on tiles with mines
+    private ImageIcon resizedFlag;      // Flag tiles that appear on tiles when placed by the player
 
-    private final int turnDuration;   // Duration of a turn, value for the timer to count down from; CHANGE THIS VALUE WHEN SETTING WITH USER INPUT
-    private int turnTimeRemaining;    // Current value of the turn timer's count down
-    private TimerTick timerTick;    // Runnable object thread that acts as the timer countdown
-    private int gameDuration = 0;   // Holds the time duration of the whole game
-    private boolean winner = false;   // Flag for when somebody wins and end game code is run
+    private final int turnDuration;     // Duration of a turn, value for the timer to count down from
+    private int turnTimeRemaining;      // Current value of the turn timer's count down
+    private TimerTick timerTick;        // Runnable object thread that acts as the timer countdown
+    private int gameDuration = 0;       // Holds the time duration of the whole game
+    private boolean winner = false;     // Flag for when somebody wins and end game code is run
 
     JPanel boardPanel = new JPanel();
-
     private JFrame frame;
 
     public BoardManager(ImageIcon resizedFlag, ImageIcon resizedMine, int dimension, int turnLength, JFrame frame) {
@@ -116,7 +115,7 @@ public class BoardManager {
         }
     }
 
-    // on game lose, reveal all mines
+    // on game lose, reveal all mines + display results and clean up board upon close
     private void revealMines() {
         for (Tile tile : mineList) {
             tile.setIcon(resizedMine);
@@ -126,24 +125,30 @@ public class BoardManager {
 
         JLabel resultsLabel = new JLabel("<html>You Lost!!<br><br>No Lives Remaining<br><br>Game Duration: " + this.getGameDuration() + " seconds<br><br>Tiles Cleared: " + this.tilesClicked + "</html>");
         this.styleResults(resultsLabel);
-        JOptionPane.showMessageDialog(boardPanel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);   // Results screen for the loser
+        JOptionPane.showMessageDialog(boardPanel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);   
+        // Results screen for the loser
       
         this.turnTimeRemaining = 0;
         frame.dispose();
+        // Closing the board screen after the user closes the results screen
         Main.createMenu();
+        // Reopening the launcher screen 
     }
 
     // recursively check for mines around the selected tile
     private void checkMinesRecursive(int row, int col) {
       if (row < 0 || row >= rows || col < 0 || col >= cols) {
+        // Exits the function if the tile to be checked exists beyond the constraints of the board
         return;
       }
 
       Tile tile = board[row][col];
       if (tile.getIcon() != null || tile.getText() != "") {
+        // Exits the function if the tile to be evaluated is already revealed, or has a flag or revealed mine present on it
         return;
       }
 
+      // Changing the appearance of the clicked tile + hiding the 0 text on tiles that have no mines adjacent
       tile.setBackground(new Color(224, 224, 224));
       tile.setBorder(BorderFactory.createLineBorder(Color.GRAY));
       tile.setText("0");
@@ -152,6 +157,7 @@ public class BoardManager {
 
       int mineCount = 0;
 
+      // Determining the number of mines adjacent to the tile being evaluated
       for (int i = row - 1; i <= row + 1; i++) {
           for (int j = col - 1; j <= col + 1; j++) {
               if (i >= 0 && i < rows && j >= 0 && j < cols) {
@@ -162,6 +168,7 @@ public class BoardManager {
           }
       }
 
+      // Changing the colour of the number of the tile based on that number's value
       if (mineCount > 0) {
           tile.setText(Integer.toString(mineCount));
             switch (mineCount) {
@@ -188,15 +195,19 @@ public class BoardManager {
     private void revealTiles(int row, int col, PrintWriter output) {
       this.checkMinesRecursive(row, col);
 
+      // Checking to see if all non-mine tiles have been clicked
       if (tilesClicked == (rows * cols) - mineList.size()) {
         System.out.println("You win!");
         this.gameOver = true;
         output.println("PLAYERWON " + this.gameDuration);    // Letting the other client know that this one has won
         winner = true;    // Stops this client from seeing the loser dialogue
+        // Displaying the game end results screen based on this win condition
         JLabel resultsLabel = new JLabel("<html>You Won!!<br><br>Cleared All Mines<br><br>Game Duration: " + this.getGameDuration() + " seconds<br><br>Tiles Cleared: " + this.tilesClicked + "</html>");
         this.styleResults(resultsLabel);
         JOptionPane.showMessageDialog(boardPanel, resultsLabel, "Game Results!!", JOptionPane.PLAIN_MESSAGE);
+        // Closing the board screen once the player has closed the results screen
         frame.dispose();
+        // Reopening the launcher screen
         Main.createMenu();
       } 
     }
@@ -233,8 +244,10 @@ public class BoardManager {
         boolean firstClick = false;
 
         synchronized (this) {
-            if (tilesClicked != 0 && tile.getIcon() == null && tile.getText().equals("")) {   // Prevents the timer from resetting if the user clicks a non-empty icon
-              this.turnTimeRemaining = BoardManager.this.turnDuration;   // Resetting the turn timer when the user clicks
+            // Prevents the timer from resetting if the user clicks a non-empty icon
+            if (tilesClicked != 0 && tile.getIcon() == null && tile.getText().equals("")) {  
+                // Resetting the turn timer when the user clicks 
+                this.turnTimeRemaining = BoardManager.this.turnDuration;   
             }
         }
 
@@ -243,14 +256,18 @@ public class BoardManager {
             if (tilesClicked == 0) {
                 ensureSafeFirstClick(tile);
                 firstClick = true;
-                timerTick = new TimerTick(output, lives);   // Creating an object for the turn timer thread
-                new Thread(timerTick).start();              // Starting the turn timer thread
+                // Creating an object for the turn timer thread
+                timerTick = new TimerTick(output, lives);
+                // Starting the turn timer thread
+                new Thread(timerTick).start();
             }
 
             if (mineList.contains(tile)) {
                 tile.setIcon(resizedMine);
-                if (tilesClicked != 0) {            // Prevents this from running if the first tile is a mine that needs to be repositioned
-                  this.timerTick.reduceLives();     // Updating the lives variable within the turn timer thread when a mine is hit
+                // Prevents this from running if the first tile is a mine that needs to be repositioned
+                if (tilesClicked != 0) {
+                    // Updating the lives variable within the turn timer thread when a mine is hit
+                    this.timerTick.reduceLives();
                 }
 
                 output.println("MINE"); // mine was found, update the client's live count
@@ -261,9 +278,8 @@ public class BoardManager {
                 }
                 
             } else {
-              revealTiles(tile.getRow(), tile.getCol(), output); // check for mines around the selected tile
-
-              System.out.println("Tiles Cleared: " + this.tilesClicked);
+                revealTiles(tile.getRow(), tile.getCol(), output); // check for mines around the selected tile
+                System.out.println("Tiles Cleared: " + this.tilesClicked);
             }
         }
         return firstClick;  
@@ -271,10 +287,12 @@ public class BoardManager {
 
     // flag toggle
     public void registerFlag(Tile tile) {
-        if (tile.getText() != "" || tile.getIcon() == resizedMine) {    // Returning out of function if tile is already cleared, or if a mine has been clicked/revealed (prevents this from removing it)
+        // Returning out of function if tile is already cleared, or if a mine has been clicked/revealed (prevents this from removing it)
+        if (tile.getText() != "" || tile.getIcon() == resizedMine) {    
             return;
         }
 
+        // Setting the flag if the tile is empty, removing a flag if one it present
         if (tile.getIcon() == null) {
             tile.setIcon(resizedFlag);
         } else {
@@ -286,7 +304,7 @@ public class BoardManager {
         return board[row][col];
     }
 
-    public boolean isGameOver() {
+    public boolean getGameOver() {
         return gameOver;
     }
 
@@ -299,84 +317,81 @@ public class BoardManager {
     }
 
     public int getRows() {
-      return this.rows;
+        return this.rows;
     }
 
     public int getCols() {
-      return this.cols;
+        return this.cols;
     }
 
     public int getTurnDuration() {
-      return this.turnDuration;
+        return this.turnDuration;
     }
 
     public int getTurnTimeRemaining() {
-      return this.turnTimeRemaining;
+        return this.turnTimeRemaining;
     }
 
     public int getGameDuration() {
-      return this.gameDuration;
+        return this.gameDuration;
     }
 
     public boolean getWinner() {
-      return winner;
-    }
-
-    public boolean getGameOver() {
-      return gameOver;
+        return winner;
     }
 
     public int getTilesClicked() {
-      return this.tilesClicked;
+        return this.tilesClicked;
     }
 
-    public class TimerTick implements Runnable {                                        // Thread class for the game timer
-      PrintWriter output;
-      volatile int lives;
-      TimerTick(PrintWriter output, int lives) {
-        this.output = output;
-        this.lives = lives;
-      }
+    // Thread class for the game timer
+    public class TimerTick implements Runnable {
+        PrintWriter output;
+        volatile int lives;
+        TimerTick(PrintWriter output, int lives) {
+            this.output = output;
+            this.lives = lives;
+        }
 
-      public void reduceLives() {                                                       // For subtracting lives from outside of the object
-        this.lives--;
-      }
+        public void reduceLives() {                                                             // For subtracting lives from outside of the object
+            this.lives--;
+        }
 
       public void run() {
         try {
-          Thread.sleep(3000);                                                      // Three second delay for the game start count down to finish
-          
-          while (0 < this.lives && !BoardManager.this.gameOver) {                         // This will run as long as this client has lives remaining and as long as the game is not over as declared by another client
-            BoardManager.this.gameDuration++;                                             // Incrementing the number of seconds the game has lasted
-            Thread.sleep(1000);                                                    // Causes this to run once every second
-            if (BoardManager.this.turnDuration != 0) {                                    // If timed turns are disabled, this thread just ends
-              output.println("TIMER " + BoardManager.this.turnTimeRemaining);
-              BoardManager.this.turnTimeRemaining--;                                      // Decrementing the timer
-              if (BoardManager.this.turnTimeRemaining < 0) {                              // When the turn timer runs out
-                output.println("MINE");                                                 // Deduct life when turn timer runs out
-                this.lives--;                                                             // Decrementing the local life tracker
-                BoardManager.this.turnTimeRemaining = BoardManager.this.turnDuration;     // Resetting the turn timer
-              }
-            }                                                                             // Runs once the game over condition has been met
-          }
-          if (this.lives <= 0) {                                                          // Only runs this for the losing player, prevents from running on client that receives game over command from losing client
-            output.println("GAMEOVER " + BoardManager.this.gameDuration);                 // Sending the game over command
-            revealMines();                                                                // Revealing mines for the player that lost
-          }
+            Thread.sleep(3000);                                                          // Three second delay for the game start count down to finish
+            
+            while (0 < this.lives && !BoardManager.this.gameOver) {                             // This will run as long as this client has lives remaining and as long as the game is not over as declared by another client
+                BoardManager.this.gameDuration++;                                               // Incrementing the number of seconds the game has lasted
+                Thread.sleep(1000);                                                      // Causes this to run once every second
+                if (BoardManager.this.turnDuration != 0) {                                      // If timed turns are disabled, this thread just ends
+                    output.println("TIMER " + BoardManager.this.turnTimeRemaining);
+                    BoardManager.this.turnTimeRemaining--;                                      // Decrementing the timer
+                    if (BoardManager.this.turnTimeRemaining < 0) {                              // When the turn timer runs out
+                        output.println("MINE");                                               // Deduct life when turn timer runs out
+                        this.lives--;                                                           // Decrementing the local life tracker
+                        BoardManager.this.turnTimeRemaining = BoardManager.this.turnDuration;   // Resetting the turn timer
+                    }
+                }                                                                               // Runs once the game over condition has been met
+            }
+            if (this.lives <= 0) {                                                              // Only runs this for the losing player, prevents from running on client that receives game over command from losing client
+                output.println("GAMEOVER " + BoardManager.this.gameDuration);                   // Sending the game over command
+                revealMines();                                                                  // Revealing mines for the player that lost
+            }
         } catch (InterruptedException e) {
-          e.printStackTrace();
+            e.printStackTrace();
         }
       }
     }
 
-    public void styleResults(JLabel resultsLabel) {    // Setting the styling on game results screens
-      try {
-        resultsLabel.setFont(Font.createFont(Font.TRUETYPE_FONT, new File("src/main/resources/PressStart2P-Regular.ttf")).deriveFont(16f));
-      } catch (FontFormatException e) {
-        e.printStackTrace();
-      } catch (IOException e) {
-        e.printStackTrace();
-      }
+    public void styleResults(JLabel resultsLabel) {                                             // For setting the styling on game results screens
+        try {
+            resultsLabel.setFont(Font.createFont(Font.TRUETYPE_FONT, new File("src/main/resources/PressStart2P-Regular.ttf")).deriveFont(16f));
+        } catch (FontFormatException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
 }
