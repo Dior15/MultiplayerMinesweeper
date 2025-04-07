@@ -38,7 +38,9 @@ where `SERVER_ADDRESS` is the address of the server, and `SERVER_PORT` is the po
 Please note when `Main.java` is ran, you aren't immediately connected to the server, you only connect when you attempt to make a request like when creating a game or joining a game. Do not worry though, this is done automatically and requires no set up.
 
 ## Main Functionallities
+
 ![Main Menu](/images/menu.png)
+
 When the client first accesses the site, you will see 3 main features.
 - Create New Game
 - Join Random Game
@@ -95,6 +97,8 @@ The server logic in our Java program is designed to efficiently support concurre
 
 ## Video Demonstration
 We created a game demonstration video [here](https://drive.google.com/file/d/1pgq5D_vz82Il4CyYzJfekrAwiMcD2aSn/view).
+
+https://github.com/user-attachments/assets/19bc8331-88b7-4025-82ec-636d99bc2062
 
 ## Resources Used
 - [JSWING](https://docs.oracle.com/javase/7/docs/api/javax/swing/package-summary.html)
