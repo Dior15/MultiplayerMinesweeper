@@ -1,75 +1,95 @@
-# Multiplayer Minesweeper
-Multiplayer Minesweeper is a competitive minesweeper experience. You can face off against a friend or an opponent online to test
-your logic skills and reflexes. 
 
-## Information
-This project makes use of servers to connect two players to the game. Once two players are connected, duplicate versions of the
-game appear; the mine configuration is exactly the same between the two. Players can then race to complete the board, while not
-clicking on more than 3 bombs. If a player loses all their lives by clicking 3 bombs, the other player wins. On the other hand,
-if a player manages to complete the board before the other, that player will win. 
+# Minesweeper Multiplayer
+## Introduction
+Multiplayer Minesweeper is a competitive multiplayer game where two players to race against each other to solve the same Minesweeper board. When playing, players see the same mine configuration, and they need to use logic to avoid mines and expose safe locations.  Players are able to left click to expose tiles, and right click to mark suspected mines. The goal is to reveal all the mines on the board in as little time as possible, revealing no more than three mines at a time. The first player to reveal all their mines wins, except if a player loses all their lives by blowing up three bombs or running out of their timed limit, the other player then wins. This fast-paced, one-on-one challenge mixes strategy, quick thinking, and reaction for a thrilling competitive experience.
 
-## How to run
-The instructions for this program are as follows:
+## How to Run
+To run this application on your computer, you will need to download the files onto your computer and run from there. Please follow these steps to run Minesweeper Multiplayer:
 
-Firstly, ensure that you have Java, as well as either an IDE of your choice or a terminal.
+### Step 1
+Make sure you have Java installed on your machine. We recommend a Java version greater than 23.0.0. Installation instructions for Java can be found [Here](https://www.java.com/en/download/manual.jsp).
 
-Next, you need to clone Multiplayer Minesweeper repository onto your local machine through the following command:
+### Step 2
+Clone the repository onto your local machine, you can do this by running: 
 ```
 git clone https://github.com/OntarioTech-CS-program/w25-csci2020u-finalproject-w25-team30.git 
 ```
 
-After opening up the repository on your IDE or terminal, navigate to the "Server" directory using the following relative path:
-
+Navigate to this directory in your IDE of choice, we recommend IntelliJ, but anything works. Then, you need to first begin the server to communicate between multiple clients. You can do this by navigating to: 
 ```
 src/main/java/org.example/Server/Server.java
 ```
-
-Run the `Server.java` file, either directly through the IDE or through terminal commands.
-
-Afterwards, navigate to the "Client" directory using the following relative path:
-
+then running Server.java in your IDE. You will know this is working when you see in the command line terminal:
 ```
-../Client
+Server started on port 5000
 ```
 
-Run the `Main.java` file, either directly through the IDE or through terminal commands.
+### Step 4
+Once the server is online, you may now connect clients to the service. First, navigate to the directory 
+```
+src/main/java/org.example/Client/Main.java
+```
+Then, either run by pressing start in your IDE where it will run on localhost, or by running the command: 
+```
+java Main.java <SERVER_ADDRESS> <SERVER_PORT>
+```
+where `SERVER_ADDRESS` is the address of the server, and `SERVER_PORT` is the port where the server is running. 
 
-## How to set up a game
+Please note when `Main.java` is ran, you aren't immediately connected to the server, you only connect when you attempt to make a request like when creating a game or joining a game. Do not worry though, this is done automatically and requires no set up.
 
-Upon successful build completion, you will see the following screen:
+## Main Functionallities
+![Main Menu](/images/menu.png)
+When the client first accesses the site, you will see 3 main features.
+- Create New Game
+- Join Random Game
+- Join Game by ID
 
-```put image here```
+### Create New Game
+To create a new game that people can join to, you first need to create a new game. Simply fill in all the inputs for the create game section, and press `Create Game`
+You need to fill out 
+- Game Name
+- Game Dimension (between 10 and 20)
+- Move Time (greater than or equal to 0 seconds)
+- Game Difficulty (Easy, Medium, Hard)
+- Game Visibility (Public, Private)
 
-From this screen, you can:
+We added error handling to ensure all parameters are filled in properly, shown below:
+![Error Handling](/images/error.png)
 
-### Create A Game
-To create a game, input the game name in the first field, the dimensions of the boards in the second (e.g. 15 generates 15x15 boards),
-and the game difficulty from the dropdown, which directly controls the amount of mines spread onto the boards.
+### Join Random Game
+To join any game on the network, by random, simply click `Join Random Game`. You will be automatically connected to any public game on the network for ease when joining games. We also added error handling here, just to show incase there are no active queued games:
+![Error Handling, No Games](/images/errorgames.png)
 
-Upon entering your parameters, you will be given a detail screen, from which you can see the Game ID, Game Name, and Game Difficulty.
-To match with a known opponent, simply send them the Game ID, with which they can directly join your game.
+### Join Game by ID
+To join a game by ID, first you must get a ID from a created game.
+You can find this ID from the client who created the game:
+![Game ID](/images/gameid.png)
+Simply copy this ID, give it to the other person you wish to play with, and fill in the field for joining by ID:
+![Game Join by ID](/images/gamejoinid.png)
 
-If you wish to cancel the game, however, simply click the Cancel Game button to destroy the game.
+### The board
+Once a game has 2 players, the game will automatically start. A gameboard will be generated and given to both clients.
+![Game Board](/images/gameboard.png)
+One client will be given the first move. this ensures the same board is generated for both clients, for a fair game between users. Then, a count down for 3 seconds will begin for both players to get ready to solve.
+![Game First Click](/images/firstclick.png)
+Now, both players must solve the board as fast as they can to defeat the other player. Players are given 3 lives, and a time (depending on what the game creater chose) to make a move within. For example, if the Move Time was 10 seconds, each client must make a move every 10 seconds to not lose a life. If a player loses all 3 lives, the other client wins. If a player solves the board before the other client, the player wins.
+Players are able to left-click to reveal tiles, and right-click to place flags on the board to mark potential mines. To learn how to play minesweeper, you can find a tutorial [here](https://minesweepergame.com/strategy/how-to-play-minesweeper.php).
 
-### Join A Random Game
-To join a random game, simply click the button and wait; the server will automatically match you with an available waiting player, or
-place you in a queue if none are available.
+At the end of the game, a menu will pop up with game information to tell each user who won and loss:
+![Game Result](/images/loser.png)
 
-### Join A Game By ID
-To join a game by ID, enter a game ID that your opponent sends you; the server will connect you directly.
+### Server Side Logic
+The server logic in our Java program is designed to efficiently support concurrent execution of many games across a local area network (LAN). It offers seamless user connections, allowing players to join or disconnect from games without disrupting the process. The server handles player pairing,  game state synchronization, and real-time interaction between the players. With robust event handling of events like player disconnection or random errors, it makes sure that the game runs smoothly even during active sessions running concurrently. It is optimized to provide a responsive and stable gaming experience for all users.
+![Server Logic](/images/server.png)
 
-## How to play
-The basic logic does not differ from other minesweeper games; thus the pertinent strategies can be found in any minesweeper tutorial,
-such as **[this one](https://minesweepergame.com/strategy/how-to-play-minesweeper.php)**.
+## Video Demonstration
+We created a game demonstration video [here](https://drive.google.com/file/d/1pgq5D_vz82Il4CyYzJfekrAwiMcD2aSn/view).
 
-The gameplay flow, however, is more competitive than usual; rather than racing the clock, you are racing your opponent. There are two
-ways to win:
+## Resources Used
+- [JSWING](https://docs.oracle.com/javase/7/docs/api/javax/swing/package-summary.html)
 
-**Win the game fast:** Simply clear the board faster than your opponent while avoiding the mines, and you will win!
-
-**Other player loses lives:** To improve the longevity of the experience, instead of ending the game whenever a player clicks a bomb, 
-there is instead a life system; 3 bombs and the game ends. If the opponent clicks 3 bombs, the player wins by default.
-
-## Video Demo
-A demo of the functionality can be seen **[here](https://drive.google.com/file/d/1pgq5D_vz82Il4CyYzJfekrAwiMcD2aSn/view?usp=sharing)**, 
-wherein all of the basic functions of the program are demonstrated:
+## Collaborators
+- Dylan MacLeod
+- Nathaniel Dizon
+- Naufil Ansari
+- Khristian Diorico
