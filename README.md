@@ -7,7 +7,7 @@ Multiplayer Minesweeper is a competitive multiplayer game where two players to r
 To run this application on your computer, you will need to download the files onto your computer and run from there. Please follow these steps to run Minesweeper Multiplayer:
 
 ### Step 1
-Make sure you have Java installed on your machine. We recommend a Java version greater than 23.0.0. Installation instructions for Java can be found [Here](https://www.java.com/en/download/manual.jsp).
+Make sure you have Java installed on your machine. We recommend a Java version greater than 23.0.0. Installation instructions for Java can be found [here](https://www.java.com/en/download/manual.jsp).
 
 ### Step 2
 Clone the repository onto your local machine, you can do this by running: 
